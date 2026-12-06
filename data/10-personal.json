@@ -1,23 +1,16 @@
 {
   "name": "Enea",
   "surname": "Manzi",
-  "label": "Curriculum Vitae",
-  "websiteLabel": {
-    "en": "Cyber Security Researcher",
-    "it": "Ricercatore in Cyber Security"
-  },
-  "summary": {
-    "en": "Cyber Security graduate (M.Sc., University of Milan, 110/110 cum laude), currently applying for an intersectoral Ph.D. programme at the University of Milan. Research focus on API and cloud-native security, with hands-on experience in Kubernetes, Docker and REST APIs.",
-    "it": "Laureato in Cyber Security (Laurea Magistrale, Università degli Studi di Milano, 110/110 cum laude), attualmente candidato per un dottorato intersettoriale presso l'Università degli Studi di Milano. Ricerca focalizzata su sicurezza delle API e cloud-native, con esperienza pratica in Kubernetes, Docker e REST API."
-  },
+  "label": "Ph.D. Student",
+  "websiteLabel": "Ph.D. Student in Intersectoral Innovation – Trusted AI & Cloud-Native Security",
+  "summary": "Ph.D. student in Intersectoral Innovation at the University of Milan, in collaboration with TIM, researching trusted agentic generative AI for intent-driven deployment, observability and troubleshooting in Telco edge–cloud continuum systems. M.Sc. in Cyber Security (110/110 cum laude), with prior research on REST API security assurance and on non-functional properties of distributed systems, and hands-on experience with Kubernetes, Docker and REST APIs.",
   "email": "enea.manzi@gmail.com",
   "phone": "(+39) 333 132 6901",
   "url": "eneamanzi.github.io",
-  "born": "07/07/2002",
   "location": {
-    "address": "Bellano, 23822, Italy",
-    "city": "Bellano",
-    "region": "LC",
+    "address": "Milan, Italy",
+    "city": "Milan",
+    "region": "MI",
     "countryCode": "IT"
   },
   "profiles": [

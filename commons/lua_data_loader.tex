@@ -1,338 +1,390 @@
 % !TEX root = ../cv.tex
+% Legge i dati da data/*.json e li stampa con i comandi di moderncv.
+% Lo includono cv.tex e cover_letter.tex; i comandi LaTeX (\printEducation, ...)
+% sono definiti in fondo al file.
 \usepackage{luacode}
 \usepackage{calligra}
 
 \begin{luacode*}
-    require("lualibs")
+require("lualibs")
 
-    -- 1. Caricamento JSON: ogni dominio vive nel proprio file sotto data/,
-    --    e viene rifuso in un'unica tabella "data" con le stesse chiavi di prima.
-    local function read_json(path)
-    local f = io.open(path, "r")
-    if not f then
-    tex.print("\\textbf{WARNING: " .. path .. " not found!}")
-    return {}
-    end
-    local content = f:read("*all")
-    f:close()
-    return utilities.json.tolua(content) or {}
-    end
+-- ===========================================================================
+-- Caricamento dati
+-- ===========================================================================
 
-    local domains = {
-    "10-personal", "20-education", "30-work", "40-research",
-    "50-projects", "60-publications", "70-languages", "80-skills", "90-meta",
-    }
+-- Legge un JSON e lo registra nel .fls: così latexmk ricompila quando il file
+-- cambia, e LaTeX Workshop avvia la compilazione anche al salvataggio di un .json.
+local function read_json(path)
+  local f = assert(io.open(path, "r"))
+  local content = f:read("*all")
+  f:close()
+  if kpse.record_input_file then kpse.record_input_file(path) end
+  return utilities.json.tolua(content) or {}
+end
 
-    local data = {}
-    for _, filename in ipairs(domains) do
-    local key = filename:match("^%d+%-(.+)$")
-    data[key] = read_json("data/" .. filename .. ".json")
-    end
+-- Ogni data/NN-nome.json diventa data.nome (es. 30-work.json -> data.work).
+-- I file sono trovati da soli; quali sono ammessi lo decide la validazione
+-- (scripts/cvdata/models.py, FILE_MODELS), che segnala i file che nessuno legge.
+local data = {}
+for filename in lfs.dir("data") do
+  local key = filename:match("^%d+%-(.+)%.json$")
+  if key then data[key] = read_json("data/" .. filename) end
+end
 
-    -- 1.1 Markdown -> LaTeX: i dati sorgente restano "innocenti" (Markdown neutro),
-    -- ogni consumer (qui il loader Lua) traduce l'enfasi nel proprio linguaggio.
-    local function escape_latex(s)
-    s = s:gsub("\\", "\\textbackslash{}")
-    s = s:gsub("%%", "\\%%")
-    s = s:gsub("%$", "\\$")
-    s = s:gsub("#", "\\#")
-    s = s:gsub("_", "\\_")
-    s = s:gsub("{", "\\{")
-    s = s:gsub("}", "\\}")
-    s = s:gsub("&", "\\&")
-    s = s:gsub("~", "\\textasciitilde{}")
-    s = s:gsub("%^", "\\textasciicircum{}")
-    return s
-    end
+-- Vero se la sezione ha almeno una voce: usato da \cvsection (in fondo al file)
+-- per non stampare il titolo di una sezione vuota.
+function has_entries(key)
+  local d = data[key]
+  return type(d) == "table" and next(d) ~= nil
+end
 
-    local function md_to_latex(text)
-    text = escape_latex(text)
-    text = text:gsub("%*%*(.-)%*%*", "\\textbf{%1}")
-    text = text:gsub("%*(.-)%*", "\\textit{%1}")
-    return text
-    end
+-- ===========================================================================
+-- Testo: i dati usano Markdown (**grassetto**, *corsivo*), qui tradotto in LaTeX
+-- ===========================================================================
 
-    -- 2. Helper per la lingua
-    function get_text(node)
-    if not node then return "" end
-    if type(node) == "string" then return md_to_latex(node) end
+local function escape_latex(s)
+  s = s:gsub("\\", "\\textbackslash{}")
+  s = s:gsub("%%", "\\%%")
+  s = s:gsub("%$", "\\$")
+  s = s:gsub("#", "\\#")
+  s = s:gsub("_", "\\_")
+  s = s:gsub("{", "\\{")
+  s = s:gsub("}", "\\}")
+  s = s:gsub("&", "\\&")
+  s = s:gsub("~", "\\textasciitilde{}")
+  s = s:gsub("%^", "\\textasciicircum{}")
+  return s
+end
 
-    -- Controlla se la macro \makeitalian è definita
-    local is_italian = token.get_macro("makeitalian") ~= nil
+-- Testo pronto per LaTeX: caratteri speciali protetti e Markdown convertito.
+-- Un campo assente diventa "".
+local function latex(s)
+  if not s then return "" end
+  s = escape_latex(s)
+  s = s:gsub("%*%*(.-)%*%*", "\\textbf{%1}")
+  s = s:gsub("%*(.-)%*", "\\textit{%1}")
+  return s
+end
 
-    local value
-    if is_italian and node.it then
-    value = node.it
-    else
-    value = node.en or ""
-    end
+-- Elenco puntato; con un solo elemento, solo il testo su una nuova riga.
+local function print_list(items)
+  if not items or #items == 0 then return end
+  if #items == 1 then
+    tex.print("\\newline " .. latex(items[1]))
+    return
+  end
+  tex.print("\\begin{itemize}")
+  for _, item in ipairs(items) do
+    tex.print("\\item " .. latex(item))
+  end
+  tex.print("\\end{itemize}")
+end
 
-    if type(value) == "string" then
-    return md_to_latex(value)
-    else
-    return value
-    end
-    end
+-- ===========================================================================
+-- Intestazione (dati personali): usata da cv.tex e cover_letter.tex
+-- ===========================================================================
 
-    -- Helper per stampare liste puntate (itemize), o testo continuo se c'è un solo elemento
-    function print_list(list_node)
-    local items = get_text(list_node)
-    if type(items) == "table" then
-    if #items == 1 then
-    tex.print("\\newline " .. get_text(items[1]))
-    else
-    tex.print("\\begin{itemize}")
-        for _, item in ipairs(items) do
-        tex.print("\\item " .. get_text(item))
-              end
-              tex.print("\\end{itemize}")
-    end
-    else
-    tex.print(items)
-    end
-    end
-
-    -- 3. DATI PERSONALI
-    function load_personal_data()
-    local b = data.personal
-    if not b then return end
-
-    tex.print("\\name{" .. b.name .. "}{" .. b.surname .. "}")
-    tex.print("\\title{" .. b.label .. "}")
-    tex.print("\\born{" .. b.born .. "}")
-
-    if b.location then
-    tex.print("\\address{" .. b.location.address .. "}{}{}")
-    end
-
-    tex.print("\\phone[mobile]{" .. b.phone .. "}")
-    tex.print("\\email{" .. b.email .. "}")
-    tex.print("\\homepage{" .. b.url .. "}")
-
-    if b.profiles then
-    for _, p in ipairs(b.profiles) do
-    if p.network:lower() == "linkedin" then tex.print("\\social[linkedin]{" .. p.username .. "}") end
-    if p.network:lower() == "github"   then tex.print("\\social[github]{" .. p.username .. "}") end
-    if p.network:lower() == "whatsapp" then tex.print("\\social[whatsapp]{" .. p.username .. "}") end
-    end
-    end
-
-    if b.image then
+-- Email, url, username e percorso della foto non passano da latex(): moderncv
+-- li usa per costruire link e percorsi, e l'escape li romperebbe.
+function load_personal_data()
+  local b = data.personal
+  if not b then return end
+  tex.print("\\name{" .. latex(b.name) .. "}{" .. latex(b.surname) .. "}")
+  tex.print("\\title{" .. latex(b.label) .. "}")
+  if b.location then
+    tex.print("\\address{" .. latex(b.location.address) .. "}{}{}")
+  end
+  tex.print("\\phone[mobile]{" .. latex(b.phone) .. "}")
+  tex.print("\\email{" .. b.email .. "}")
+  tex.print("\\homepage{" .. b.url .. "}")
+  -- network è uno di quelli ammessi dalla validazione (LinkedIn, GitHub,
+  -- WhatsApp): in minuscolo è il nome dell'icona in moderncv.
+  for _, p in ipairs(b.profiles or {}) do
+    tex.print("\\social[" .. p.network:lower() .. "]{" .. p.username .. "}")
+  end
+  if b.image then
     tex.print("\\photo[64pt][2pt]{" .. b.image .. "}")
-    end
-    end
+  end
+end
 
-    -- 4. ESPERIENZA LAVORATIVA (Work)
-    function print_work()
-    if not data.work then return end
-    for _, w in ipairs(data.work) do
+-- ===========================================================================
+-- Sezioni del CV (nell'ordine di cv.tex)
+-- ===========================================================================
 
-    tex.print("\\cventry[0.6em]{" .. w.startDate .. " - " .. w.endDate .. "}")
-    tex.print("{" .. get_text(w.position) .. "}")
-    tex.print("{" .. get_text(w.name) .. "}")
+-- Primi cinque argomenti di \cventry{date}{titolo}{ente}{luogo}{}{corpo}.
+-- Il corpo (sesto argomento) lo stampa chi chiama, tra "{" e "}".
+local function cventry_head(dates, title, institution, location)
+  tex.print("\\cventry[0.6em]{" .. dates .. "}")
+  tex.print("{" .. title .. "}")
+  tex.print("{" .. institution .. "}")
+  tex.print("{" .. (location and "(" .. latex(location) .. ")" or "") .. "}")
+  tex.print("{}")
+end
 
-    -- MODIFICA: Aggiunte parentesi tonde ( ) intorno alla location
-    tex.print("{(" .. get_text(w.location) .. ")}")
+-- Riassunto in corsivo (se c'è) seguito dai punti elenco.
+local function print_summary_and_highlights(entry)
+  local summary = latex(entry.summary)
+  if summary ~= "" then tex.print("\\textit{" .. summary .. "}") end
+  print_list(entry.highlights)
+end
 
-    tex.print("{}")
-
-    tex.print("{")
-    local summary = get_text(w.summary)
-    if summary ~= "" then
-    tex.print("\\textit{" .. summary .. "}")
-    end
-    print_list(w.highlights)
-    tex.print("}")
-    end
-    end
-
-    -- 4.1 ATTIVITA' DI RICERCA (Research)
-    function print_research()
-    if not data.research then return end
-    for _, r in ipairs(data.research) do
-
-    tex.print("\\cventry[0.6em]{" .. r.startDate .. " - " .. r.endDate .. "}")
-    tex.print("{" .. get_text(r.name) .. "}")
-    tex.print("{}")
-    tex.print("{(" .. get_text(r.location) .. ")}")
-    tex.print("{}")
-
-    tex.print("{")
-    local summary = get_text(r.summary)
-    if summary ~= "" then
-    tex.print("\\textit{" .. summary .. "}")
-    end
-    print_list(r.highlights)
-    tex.print("}")
-    end
-    end
-
-    -- 5. ISTRUZIONE (Education)
-    function print_education()
-    if not data.education then return end
-    for _, edu in ipairs(data.education) do
-
-    tex.print("\\cventry[0.6em]{" .. edu.startDate .. " - " .. edu.endDate .. "}")
-    tex.print("{" .. get_text(edu.studyType) .. " in " .. get_text(edu.area) .. "}")
-    tex.print("{" .. get_text(edu.institution) .. "}")
-
-    -- MODIFICA: Aggiunte parentesi tonde ( ) intorno alla location
-    tex.print("{(" .. get_text(edu.location) .. ")}")
-
-    tex.print("{}")
-
+-- --- Education --------------------------------------------------------------
+function print_education()
+  for _, edu in ipairs(data.education or {}) do
+    -- Senza endDate il titolo è in corso: "Present" nella colonna delle date e
+    -- "Research topic" al posto di "Thesis" (come sul sito). Si controlla il
+    -- tipo, non la presenza, per coprire anche un "endDate": null esplicito.
+    local in_progress = type(edu.endDate) ~= "string"
+    local has_score = type(edu.score) == "string"
+    cventry_head(edu.startDate .. " - " .. (in_progress and "Present" or edu.endDate),
+                 latex(edu.studyType) .. " in " .. latex(edu.area),
+                 latex(edu.institution), edu.location)
     tex.print("{")
     if edu.thesis then
-    local t_label = (token.get_macro("makeitalian") ~= nil) and "Tesi:" or "Thesis:"
-    tex.print("\\textit{\\textbf{" .. t_label .. "}} \"" .. get_text(edu.thesis.title) .. "\"")
-
-    if edu.thesis.supervisors then
-    local s_label = (token.get_macro("makeitalian") ~= nil) and "Supervisori:" or "Supervisors:"
-    tex.print("\\newline \\textit{\\textbf{" .. s_label .. "}} " .. edu.thesis.supervisors)
+      local label = in_progress and "Research topic:" or "Thesis:"
+      tex.print("\\textit{\\textbf{" .. label .. "}} \"" .. latex(edu.thesis.title) .. "\"")
+      if edu.thesis.supervisors then
+        tex.print("\\newline \\textit{\\textbf{Supervisors:}} " .. latex(edu.thesis.supervisors))
+      end
+      -- A capo solo se sotto c'è il voto: senza, resterebbe una riga vuota.
+      if has_score then tex.print("\\\\") end
     end
-    tex.print("\\\\") -- A capo
-    end
-
-    local score_txt = get_text(edu.score)
-    if score_txt ~= "" then
-    tex.print("\\textit{\\textbf{" .. score_txt .. "}}")
+    if has_score then
+      tex.print("\\textit{\\textbf{" .. latex(edu.score) .. "}}")
     end
     tex.print("}")
-    end
-    end
+  end
+end
 
-    -- 5.1 PUBLICATIONS
-    function print_publications()
-    if not data.publications then return end
-    for _, p in ipairs(data.publications) do
-    local status_label = (token.get_macro("makeitalian") ~= nil) and "Sottomesso a" or "Submitted to"
-
-    tex.print("\\cventry[0.6em]{" .. get_text(p.date) .. "}")
-    tex.print("{" .. get_text(p.title) .. "}")
-    tex.print("{}")
-    tex.print("{}")
-    tex.print("{}")
-
+-- --- Work Experience --------------------------------------------------------
+function print_work()
+  for _, w in ipairs(data.work or {}) do
+    cventry_head(w.startDate .. " - " .. w.endDate, latex(w.position), latex(w.name), w.location)
     tex.print("{")
-    tex.print("\\textit{" .. p.authors .. "} \\newline ")
-    tex.print("\\textit{[" .. status_label .. " " .. get_text(p.venue) .. "]} \\newline ")
-    tex.print(get_text(p.abstract))
+    print_summary_and_highlights(w)
     tex.print("}")
-    end
-    end
+  end
+end
 
-    -- 6. SKILLS & SOFT SKILLS
-    function print_skills()
-    if not data.skills then return end
-
-    for _, s in ipairs(data.skills) do
-    local name = get_text(s.name)
-
-    if name == "Soft Skills" or name == "Competenze Trasversali" then
-    tex.print("\\section[\\faHandsHelping]{" .. name .. "}")
-
-    local keys = s.keywords
-    for _, k in ipairs(keys) do
-    local text = get_text(k)
-    local label, content = text:match("^(.-):%s*(.*)")
-
-    if label and content then
-    label = label:gsub("\\textbf{", ""):gsub("}", "")
-    tex.print("\\cvitem[0.25em]{" .. label .. "}{" .. content .. "}")
-    else
-    tex.print("\\cvitem[0.25em]{}{" .. text .. "}")
-    end
-    end
-    else
-    local keyword_str = ""
-    local keys = s.keywords
-    for i, k in ipairs(keys) do
-    keyword_str = keyword_str .. get_text(k)
-    if i < #keys then keyword_str = keyword_str .. ", " end
-    end
-    tex.print("\\cvitem[0.25em]{" .. name .. "}{" .. keyword_str .. "}")
-    end
-    end
-    end
-
-    -- 7. LINGUE
-    function print_languages()
-    if not data.languages then return end
-    for _, l in ipairs(data.languages) do
-    local comment = ""
-    if l.details then
-    comment = get_text(l.details)
-    end
-    tex.print("\\cvitemwithcomment[0.6em]{" .. get_text(l.language) .. "}{" .. get_text(l.fluency) .. "}{" .. comment .. "}")
-    end
-    end
-
-    -- 8. PROGETTI
-    function print_projects()
-    if not data.projects then return end
-    for _, p in ipairs(data.projects) do
-    tex.print("\\cvitem[0.6em]{\\textbf{" .. get_text(p.name) .. "}}")
+-- --- Research Activities ----------------------------------------------------
+function print_research()
+  for _, r in ipairs(data.research or {}) do
+    cventry_head(r.startDate .. " - " .. r.endDate, latex(r.name), "", r.location)
     tex.print("{")
-    tex.print("\\textit{" .. get_text(p.course) .. "} \\newline ")
-    tex.print(get_text(p.description))
+    print_summary_and_highlights(r)
+    tex.print("}")
+  end
+end
+
+-- --- Projects ---------------------------------------------------------------
+function print_projects()
+  for _, p in ipairs(data.projects or {}) do
+    tex.print("\\cvitem[0.6em]{\\textbf{" .. latex(p.name) .. "}}")
+    tex.print("{")
+    tex.print("\\textit{" .. latex(p.course) .. "} \\newline ")
+    tex.print(latex(p.description))
     print_list(p.highlights)
     tex.print("}")
+  end
+end
+
+-- --- Publications -----------------------------------------------------------
+-- Un'etichetta per ogni "status" ammesso dalla validazione.
+local STATUS_LABELS = {
+  submitted = "Submitted to",
+  accepted  = "Accepted at",
+  published = "Published in",
+}
+
+function print_publications()
+  for _, p in ipairs(data.publications or {}) do
+    cventry_head(latex(p.date), latex(p.title), "", nil)
+    tex.print("{")
+    tex.print("\\textit{" .. latex(p.authors) .. "} \\newline ")
+    tex.print("\\textit{[" .. STATUS_LABELS[p.status] .. " " .. latex(p.venue) .. "]} \\newline ")
+    tex.print(latex(p.abstract))
+    tex.print("}")
+  end
+end
+
+-- --- Date con i giorni (Presentations, Training) ----------------------------
+-- Formati: "DD/MM/YYYY" oppure "MM/YYYY" (giorni non noti). La colonna delle
+-- date mostra sempre mese/anno, come le altre sezioni; i giorni, se ci sono,
+-- vanno in una riga a parte. Stesse regole di scripts/cvdata/dates.py (usato
+-- per il sito): tenerle allineate.
+local MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+local function parse_date(s)
+  local d, m, y = s:match("^(%d%d)/(%d%d)/(%d%d%d%d)$")
+  if d then return { d = tonumber(d), m = tonumber(m), y = tonumber(y) } end
+  m, y = s:match("^(%d%d)/(%d%d%d%d)$")
+  return { m = tonumber(m), y = tonumber(y) }
+end
+
+-- "11/2026" oppure "11/2026 - 12/2026"
+local function month_column(start_s, end_s)
+  local a = parse_date(start_s)
+  local first = string.format("%02d/%d", a.m, a.y)
+  if not end_s then return first end
+  local b = parse_date(end_s)
+  local last = string.format("%02d/%d", b.m, b.y)
+  if first == last then return first end
+  return first .. " - " .. last
+end
+
+-- "10 Nov 2026", "10--12 Nov 2026", "30 Nov -- 4 Dec 2026", ...; nil senza giorni
+local function day_range(start_s, end_s)
+  local a = parse_date(start_s)
+  if not a.d then return nil end
+  local b = end_s and parse_date(end_s) or a
+  local ma, mb = MONTHS[a.m], MONTHS[b.m]
+  if a.y == b.y and a.m == b.m and a.d == b.d then
+    return a.d .. " " .. ma .. " " .. a.y
+  elseif a.y == b.y and a.m == b.m then
+    return a.d .. "--" .. b.d .. " " .. ma .. " " .. a.y
+  elseif a.y == b.y then
+    return a.d .. " " .. ma .. " -- " .. b.d .. " " .. mb .. " " .. a.y
+  end
+  return a.d .. " " .. ma .. " " .. a.y .. " -- " .. b.d .. " " .. mb .. " " .. b.y
+end
+
+-- --- Presentations ----------------------------------------------------------
+-- Un'etichetta per ogni "type" ammesso dalla validazione.
+local PRESENTATION_LABELS = {
+  oral    = "Oral presentation",
+  poster  = "Poster presentation",
+  invited = "Invited talk",
+}
+
+function print_presentations()
+  -- Una presentazione collegata a un paper ("publication": id) ne prende il
+  -- titolo: si scrive una volta sola (la validazione garantisce che l'id esista).
+  local pubs_by_id = {}
+  for _, p in ipairs(data.publications or {}) do pubs_by_id[p.id] = p end
+
+  for _, pr in ipairs(data.presentations or {}) do
+    local title = pr.publication and pubs_by_id[pr.publication].title or pr.title
+    cventry_head(month_column(pr.startDate, pr.endDate), latex(title), latex(pr.event), pr.location)
+    local details = PRESENTATION_LABELS[pr.type]
+    local days = day_range(pr.startDate, pr.endDate)
+    if days then details = details .. " \\textbullet{} " .. days end
+    tex.print("{\\textit{" .. details .. "}}")
+  end
+end
+
+-- --- Training ---------------------------------------------------------------
+-- Negli URL dentro \href vanno protetti % e # (TeX li interpreterebbe).
+local function escape_url(url)
+  return (url:gsub("%%", "\\%%"):gsub("#", "\\#"))
+end
+
+function print_training()
+  for _, t in ipairs(data.training or {}) do
+    cventry_head(month_column(t.startDate, t.endDate), latex(t.name), latex(t.provider), t.location)
+    tex.print("{")
+    -- Riga dei dettagli: compare solo con quello che c'è.
+    local facts = {}
+    local days = day_range(t.startDate, t.endDate)
+    if days then table.insert(facts, days) end
+    if t.hours then table.insert(facts, tostring(t.hours) .. " hours") end
+    if t.ects then table.insert(facts, tostring(t.ects) .. " ECTS") end
+    if t.certificateUrl then
+      table.insert(facts, "\\href{" .. escape_url(t.certificateUrl) .. "}{Certificate}")
     end
+    if #facts > 0 then
+      tex.print("\\textit{" .. table.concat(facts, " \\textbullet{} ") .. "}")
     end
 
-    -- 9. GDPR / FOOTER
-    function print_gdpr()
-    -- Controlla se esiste il campo meta.gdpr
-    if data.meta and data.meta.gdpr then
-    local text = get_text(data.meta.gdpr)
-
-    -- Spinge il testo in fondo alla pagina se c'è spazio
-    tex.print("\\vfill")
-
-    -- Crea un piccolo paragrafo centrato
-    tex.print("\\begin{center}")
-        tex.print("\\footnotesize") -- Testo piccolo
-        tex.print("\\textcolor{color2}{" .. text .. "}") -- Usa il colore secondario (grigio) del tema
-        tex.print("\\end{center}")
+    local highlights = t.highlights or {}
+    if #facts == 0 and #highlights == 1 then
+      tex.print(latex(highlights[1]))  -- niente riga sopra: niente \newline iniziale
+    else
+      print_list(highlights)
     end
-    end
+    tex.print("}")
+  end
+end
 
-    -- 10. FIRMA E DATA (Generata con font CALLIGRA)
-    function print_signature()
-    if data.personal.name and data.personal.surname then
-    tex.print("\\vspace{1.5cm}")
+-- --- Languages --------------------------------------------------------------
+function print_languages()
+  for _, l in ipairs(data.languages or {}) do
+    tex.print("\\cvitemwithcomment[0.6em]{" .. latex(l.language) .. "}{" .. latex(l.fluency) .. "}{" .. latex(l.details) .. "}")
+  end
+end
 
-    tex.print("\\noindent")
-    tex.print("\\begin{flushright}")
-
-        -- Luogo e Data
-        local city = ""
-        if data.personal.location and data.personal.location.city then
-        city = get_text(data.personal.location.city) .. ", "
+-- --- Skills e Soft Skills ---------------------------------------------------
+-- Ogni categoria è una riga "Nome: voce, voce, ...". La categoria "Soft Skills"
+-- diventa invece una sezione a sé, con una riga per voce ("**Etichetta**: testo").
+function print_skills()
+  for _, s in ipairs(data.skills or {}) do
+    if s.name == "Soft Skills" then
+      tex.print("\\section[\\faHandshakeAngle]{" .. latex(s.name) .. "}")
+      for _, k in ipairs(s.keywords) do
+        local label, content = k:match("^(.-):%s*(.*)")
+        if label then
+          tex.print("\\cvitem[0.25em]{" .. latex((label:gsub("%*", ""))) .. "}{" .. latex(content) .. "}")
+        else
+          tex.print("\\cvitem[0.25em]{}{" .. latex(k) .. "}")
         end
-        tex.print("\\textit{" .. city .. "\\today} \\\\[0.5em]")
-
-        -- FIRMA CALLIGRAFICA
-        -- Usiamo \huge perché il font Calligra è molto piccolo di base
-        tex.print("{\\huge\\calligra " .. data.personal.name .. " " .. data.personal.surname .. "}")
-
-        tex.print("\\end{flushright}")
+      end
+    else
+      local words = {}
+      for _, k in ipairs(s.keywords) do table.insert(words, latex(k)) end
+      tex.print("\\cvitem[0.25em]{" .. latex(s.name) .. "}{" .. table.concat(words, ", ") .. "}")
     end
-    end
+  end
+end
 
+-- ===========================================================================
+-- Chiusura del CV
+-- ===========================================================================
 
+-- Luogo e data, poi il nome in corsivo calligrafico come firma.
+function print_signature()
+  local b = data.personal
+  tex.print("\\vspace{1.5cm}")
+  tex.print("\\noindent")
+  tex.print("\\begin{flushright}")
+  local city = (b.location and b.location.city) and latex(b.location.city) .. ", " or ""
+  tex.print("\\textit{" .. city .. "\\today} \\\\[0.5em]")
+  -- \huge perché il font Calligra di base è molto piccolo
+  tex.print("{\\huge\\calligra " .. latex(b.name) .. " " .. latex(b.surname) .. "}")
+  tex.print("\\end{flushright}")
+end
+
+-- Testo GDPR piccolo e grigio (color2 del tema), centrato in fondo alla pagina.
+function print_gdpr()
+  if not (data.meta and data.meta.gdpr) then return end
+  tex.print("\\vfill")
+  tex.print("\\begin{center}")
+  tex.print("\\footnotesize")
+  tex.print("\\textcolor{color2}{" .. latex(data.meta.gdpr) .. "}")
+  tex.print("\\end{center}")
+end
 \end{luacode*}
 
 % ============================================================
-% === DEFINIZIONE COMANDI LATEX ===
+% Comandi usati da cv.tex e cover_letter.tex
 % ============================================================
 \newcommand{\loadPersonalData}{\directlua{load_personal_data()}}
+\newcommand{\printEducation}{\directlua{print_education()}}
 \newcommand{\printWorkExperience}{\directlua{print_work()}}
 \newcommand{\printResearchActivities}{\directlua{print_research()}}
-\newcommand{\printEducation}{\directlua{print_education()}}
-\newcommand{\printPublications}{\directlua{print_publications()}}
-\newcommand{\printSkills}{\directlua{print_skills()}}
-\newcommand{\printLanguages}{\directlua{print_languages()}}
 \newcommand{\printProjects}{\directlua{print_projects()}}
-\newcommand{\printGDPR}{\directlua{print_gdpr()}}
+\newcommand{\printPublications}{\directlua{print_publications()}}
+\newcommand{\printPresentations}{\directlua{print_presentations()}}
+\newcommand{\printTraining}{\directlua{print_training()}}
+\newcommand{\printLanguages}{\directlua{print_languages()}}
+\newcommand{\printSkills}{\directlua{print_skills()}}
 \newcommand{\printSignature}{\directlua{print_signature()}}
+\newcommand{\printGDPR}{\directlua{print_gdpr()}}
+
+% \cvsection{chiave}{icona}{Titolo}{contenuto}: stampa titolo e contenuto solo se
+% data/NN-chiave.json ha almeno una voce, altrimenti non stampa nulla (niente titolo
+% orfano). Es.: \cvsection{work}{\faBriefcase}{Work Experience}{\printWorkExperience}
+\newcommand{\cvsection}[4]{%
+  \ifnum\directlua{tex.sprint(has_entries("#1") and 1 or 0)}=1
+    \section[#2]{#3}%
+    #4%
+  \fi
+}

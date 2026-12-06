@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "SkillCategory": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Category name. \"Soft Skills\" is special-cased everywhere: do not rename it.",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Keywords",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "keywords"
+      ],
+      "title": "SkillCategory",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/SkillCategory"
+  },
+  "minItems": 1,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

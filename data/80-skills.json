@@ -1,9 +1,6 @@
 [
   {
-    "name": {
-      "en": "Programming Languages",
-      "it": "Linguaggi di Programmazione"
-    },
+    "name": "Programming Languages",
     "keywords": [
       "*C*",
       "*Java*",
@@ -15,30 +12,18 @@
     ]
   },
   {
-    "name": {
-      "en": "Database",
-      "it": "Database"
-    },
+    "name": "Database",
     "keywords": [
       "*MySQL*",
-      {
-        "en": "Database Design, Implementation and Adminsitration",
-        "it": "Progettazione, Implementazione e Amministrazione di Database"
-      }
+      "Database Design, Implementation and Administration"
     ]
   },
   {
-    "name": {
-      "en": "Architectures & Software",
-      "it": "Architetture e Software"
-    },
+    "name": "Architectures & Software",
     "keywords": [
       "*Docker*",
       "*Kubernetes*",
-      {
-        "en": "microservices architectures",
-        "it": "architetture a microservizi"
-      },
+      "microservices architectures",
       "REST API",
       "Git",
       "Kafka",
@@ -49,82 +34,37 @@
     ]
   },
   {
-    "name": {
-      "en": "Operating Systems",
-      "it": "Sistemi Operativi"
-    },
+    "name": "Operating Systems",
     "keywords": [
-      {
-        "en": "Fresh OS installation",
-        "it": "Installazione OS (nuova)"
-      },
-      {
-        "en": "Linux Administration and Shell",
-        "it": "Amministrazione Linux e Shell"
-      },
+      "Fresh OS installation",
+      "Linux Administration and Shell",
       "Windows"
     ]
   },
   {
-    "name": {
-      "en": "Networking & Security",
-      "it": "Networking e Sicurezza"
-    },
+    "name": "Networking & Security",
     "keywords": [
-      {
-        "en": "Network Protocols",
-        "it": "Protocolli di Rete"
-      },
-      {
-        "en": "ICT Network Security Risk",
-        "it": "Rischio di Sicurezza delle Reti ICT"
-      },
-      {
-        "en": "Secure Coding Practices",
-        "it": "Pratiche di Codifica Sicura"
-      },
-      {
-        "en": "API Security",
-        "it": "Sicurezza delle API"
-      },
-      {
-        "en": "Continuous Security Assurance",
-        "it": "Continuous Security Assurance"
-      }
+      "Network Protocols",
+      "ICT Network Security Risk",
+      "Secure Coding Practices",
+      "API Security",
+      "Continuous Security Assurance"
     ]
   },
   {
-    "name": {
-      "en": "Tools",
-      "it": "Strumenti"
-    },
+    "name": "Tools",
     "keywords": [
       "Visual Studio Code",
       "GitHub"
     ]
   },
   {
-    "name": {
-      "en": "Soft Skills",
-      "it": "Competenze Trasversali"
-    },
+    "name": "Soft Skills",
     "keywords": [
-      {
-        "en": "**Thinking**: analytically, critically, proactively",
-        "it": "**Pensiero**: analitico, critico, proattivo"
-      },
-      {
-        "en": "**Problems**: address problems critically, solve problems/create solutions",
-        "it": "**Problemi**: affrontare i problemi in modo critico, risolvere problemi/creare soluzioni"
-      },
-      {
-        "en": "**Communication**: cooperate with colleagues, work in teams, manage teamwork",
-        "it": "**Comunicazione**: collaborare con i colleghi, lavorare in team, gestire il lavoro di squadra"
-      },
-      {
-        "en": "**Others**: demonstrate curiosity, cope with stress, prioritise tasks",
-        "it": "**Altro**: dimostrare curiosità, affrontare lo stress, dare priorità ai compiti"
-      }
+      "**Thinking**: analytically, critically, proactively",
+      "**Problems**: address problems critically, solve problems/create solutions",
+      "**Communication**: cooperate with colleagues, work in teams, manage teamwork",
+      "**Others**: demonstrate curiosity, cope with stress, prioritise tasks"
     ]
   }
 ]

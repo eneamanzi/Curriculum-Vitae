@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "Training": {
+      "additionalProperties": false,
+      "properties": {
+        "startDate": {
+          "description": "\"DD/MM/YYYY\" (e.g. \"10/11/2026\"), or \"MM/YYYY\" if the days are not known. The PDF date column shows month/year; exact days go on a separate line.",
+          "pattern": "^((0[1-9]|[12]\\d|3[01])/)?(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Startdate",
+          "type": "string"
+        },
+        "endDate": {
+          "description": "\"DD/MM/YYYY\" (e.g. \"10/11/2026\"), or \"MM/YYYY\" if the days are not known. The PDF date column shows month/year; exact days go on a separate line.",
+          "pattern": "^((0[1-9]|[12]\\d|3[01])/)?(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Enddate",
+          "type": "string"
+        },
+        "name": {
+          "description": "Course / program name.",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Organizer, e.g. \"Huawei\".",
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "location": {
+          "description": "e.g. \"Shenzhen, CN\", or \"Online\".",
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "hours": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total hours, as stated on the certificate.",
+          "title": "Hours"
+        },
+        "ects": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ECTS credits (CFU), if recognized.",
+          "title": "Ects"
+        },
+        "certificateUrl": {
+          "anyOf": [
+            {
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Link to the certificate; shown as a link in the PDF and on the website.",
+          "title": "Certificateurl"
+        },
+        "highlights": {
+          "description": "Optional bullet points (what you learned/built).",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Highlights",
+          "type": "array"
+        }
+      },
+      "required": [
+        "startDate",
+        "endDate",
+        "name",
+        "provider",
+        "location"
+      ],
+      "title": "Training",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Training"
+  },
+  "minItems": 0,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

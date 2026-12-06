@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "Presentation": {
+      "additionalProperties": false,
+      "properties": {
+        "publication": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "id of the presented paper in 60-publications.json - its title is used. Give this OR `title`, not both.",
+          "title": "Publication"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for a talk with no paper in 60-publications.json. Give this OR `publication`.",
+          "title": "Title"
+        },
+        "type": {
+          "description": "\"oral\" = Oral presentation, \"poster\" = Poster presentation, \"invited\" = Invited talk.",
+          "enum": [
+            "oral",
+            "poster",
+            "invited"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "event": {
+          "description": "Conference / event name, e.g. \"5th Italian Conference on Big Data and Data Science (ITADATA 2026)\".",
+          "minLength": 1,
+          "title": "Event",
+          "type": "string"
+        },
+        "location": {
+          "description": "e.g. \"Bari, IT\".",
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "startDate": {
+          "description": "\"DD/MM/YYYY\" (e.g. \"10/11/2026\"), or \"MM/YYYY\" if the days are not known. The PDF date column shows month/year; exact days go on a separate line.",
+          "pattern": "^((0[1-9]|[12]\\d|3[01])/)?(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Startdate",
+          "type": "string"
+        },
+        "endDate": {
+          "anyOf": [
+            {
+              "description": "\"DD/MM/YYYY\" (e.g. \"10/11/2026\"), or \"MM/YYYY\" if the days are not known. The PDF date column shows month/year; exact days go on a separate line.",
+              "pattern": "^((0[1-9]|[12]\\d|3[01])/)?(0[1-9]|1[0-2])/\\d{4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last day of the event; omit for a one-day event. Same format as startDate.",
+          "title": "Enddate"
+        }
+      },
+      "required": [
+        "type",
+        "event",
+        "location",
+        "startDate"
+      ],
+      "title": "Presentation",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Presentation"
+  },
+  "minItems": 0,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

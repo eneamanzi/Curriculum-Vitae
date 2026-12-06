@@ -1,0 +1,171 @@
+# Un solo workflow per tutto: valida i dati, compila i PDF, genera i file del
+# sito e pubblica tutto insieme (un solo commit sul repo del sito per ogni push).
+#
+# Su una pull request fa solo i controlli (validazione + compilazione +
+# generazione): non pubblica nulla, né su pdf-release né sul sito.
+#
+# Richiede il secret API_TOKEN_GITHUB: un PAT con permesso di scrittura su
+# eneamanzi/eneamanzi.github.io.
+
+name: Build and Publish
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'cv.tex'
+      - 'cover_letter.tex'
+      - 'commons/**'
+      - 'img/**'
+      - '.latexmkrc'
+      - 'data/**'
+      - 'scripts/**'
+      - '.vscode/schemas/**'
+      - '.vscode/settings.json'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main, master ]
+    paths:  # stesso elenco di push (ripetuto: niente alias YAML, per compatibilità)
+      - 'cv.tex'
+      - 'cover_letter.tex'
+      - 'commons/**'
+      - 'img/**'
+      - '.latexmkrc'
+      - 'data/**'
+      - 'scripts/**'
+      - '.vscode/schemas/**'
+      - '.vscode/settings.json'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    # ========================================================
+    # 1. VALIDAZIONE (stessi controlli del Ctrl+S in VS Code)
+    # ========================================================
+    # Più la verifica che gli schemi JSON per l'editor (.vscode/schemas/) siano
+    # allineati a scripts/cvdata/models.py e collegati in .vscode/settings.json.
+    # Se fallisce, non si compila e non si pubblica nulla.
+    - name: Install Python dependencies
+      run: pip install -r scripts/requirements.txt
+
+    - name: Validate data
+      run: python3 scripts/validate_data.py --check-schemas
+
+    # ========================================================
+    # 2. PDF
+    # ========================================================
+    # VERSIONE DI TEX LIVE: tenerla allineata a quella installata in locale.
+    # Quando aggiorni LaTeX sul PC, aggiorna anche questo tag (in entrambi gli step),
+    # scegliendo il più vicino tra quelli disponibili su
+    # https://github.com/xu-cheng/latex-docker/pkgs/container/texlive-full
+    # Versioni diverse tra locale e CI = un pacchetto può comportarsi diversamente
+    # (è successo con le icone: fontawesome6 ha rinominato \faCog in \faGear).
+    #
+    # Nessun -jobname: il PDF si chiama come il .tex (cv.pdf, cover_letter.pdf),
+    # esattamente come quando si compila in locale da VS Code.
+    - name: Compile CV
+      uses: xu-cheng/latex-action@v3
+      with:
+        root_file: cv.tex
+        docker_image: ghcr.io/xu-cheng/texlive-full:20261001
+        args: -lualatex -interaction=nonstopmode -file-line-error
+
+    - name: Compile Cover Letter
+      uses: xu-cheng/latex-action@v3
+      with:
+        root_file: cover_letter.tex
+        docker_image: ghcr.io/xu-cheng/texlive-full:20261001
+        args: -lualatex -interaction=nonstopmode -file-line-error
+
+    # ========================================================
+    # 3. FILE PER IL SITO
+    # ========================================================
+    - name: Generate website data
+      run: python3 scripts/build_website.py website_upload
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+
+    - name: Format resume.json with Prettier
+      # print-width matches the website repo's .prettierrc (not available here,
+      # different repo) so the pushed file already passes its `prettier --check`.
+      run: npx --yes prettier@3 --print-width 150 --write website_upload/resume.json
+
+    # ========================================================
+    # 4. PUBBLICAZIONE (solo su push, mai su pull request)
+    # ========================================================
+    - name: Publish PDFs to the pdf-release branch
+      if: github.event_name == 'push'
+      run: |
+        mkdir -p public_release
+        cp cv.pdf cover_letter.pdf public_release/
+
+    - name: Deploy pdf-release branch
+      if: github.event_name == 'push'
+      uses: JamesIves/github-pages-deploy-action@v4
+      with:
+        folder: public_release
+        branch: pdf-release
+        clean: true
+
+    # NOTA: niente cpina/github-action-push-to-another-repository: quell'action fa
+    # `rm -rf` sull'intera cartella di destinazione prima di copiarci i file nuovi
+    # (è così che erano stati cancellati per errore 6 file non correlati in _data/).
+    # Checkout diretto + `git add` mirato non cancella mai nulla che non tocchiamo.
+    - name: Checkout website repository
+      if: github.event_name == 'push'
+      uses: actions/checkout@v4
+      with:
+        repository: eneamanzi/eneamanzi.github.io
+        token: ${{ secrets.API_TOKEN_GITHUB }}
+        path: website-repo
+
+    - name: Copy CV and generated files into the website
+      if: github.event_name == 'push'
+      run: |
+        cp cv.pdf website-repo/assets/pdf/cv.pdf
+        cp website_upload/resume.json website-repo/assets/json/resume.json
+        cp website_upload/socials.yml website-repo/_data/socials.yml
+        cp website_upload/papers.bib website-repo/_bibliography/papers.bib
+
+    # Runs the website repo's own scaffolder against the resume.json just copied
+    # in, so any new project page lands in the same commit below (the website's
+    # own scaffold-projects.yml then finds nothing left to do). pydantic is
+    # already installed from scripts/requirements.txt above.
+    - name: Scaffold new project pages on the website (if any)
+      if: github.event_name == 'push'
+      working-directory: website-repo
+      run: python3 scripts/scaffold_project_pages.py
+
+    - name: Format any newly scaffolded pages with Prettier
+      if: github.event_name == 'push'
+      working-directory: website-repo
+      run: |
+        npm install --no-save --save-exact prettier @shopify/prettier-plugin-liquid
+        npx prettier --write "_projects/*.md"
+
+    - name: Commit and push to the website (one commit)
+      if: github.event_name == 'push'
+      working-directory: website-repo
+      run: |
+        git config user.email "enea.manzi@gmail.com"
+        git config user.name "GitHub Actions"
+        git add assets/pdf/cv.pdf assets/json/resume.json _data/socials.yml _bibliography/papers.bib _projects/
+        git diff --staged --quiet || (
+          git commit -m "Update from ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
+          # Rebase in case the website branch moved since checkout (e.g. a manual
+          # push to the website meanwhile) - avoids a rejected non-fast-forward push.
+          git pull --rebase
+          git push
+        )

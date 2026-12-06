@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "Education": {
+      "additionalProperties": false,
+      "properties": {
+        "institution": {
+          "minLength": 1,
+          "title": "Institution",
+          "type": "string"
+        },
+        "location": {
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "startDate": {
+          "description": "Month and year, \"MM/YYYY\" (e.g. \"09/2024\").",
+          "pattern": "^(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Startdate",
+          "type": "string"
+        },
+        "endDate": {
+          "anyOf": [
+            {
+              "description": "Month and year, \"MM/YYYY\" (e.g. \"09/2024\").",
+              "pattern": "^(0[1-9]|1[0-2])/\\d{4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Omit while the degree is in progress: shown as \"Present\" (PDF and website).",
+          "title": "Enddate"
+        },
+        "studyType": {
+          "description": "e.g. \"Master's Degree\".",
+          "minLength": 1,
+          "title": "Studytype",
+          "type": "string"
+        },
+        "area": {
+          "description": "Field of study, e.g. \"Cyber Security\".",
+          "minLength": 1,
+          "title": "Area",
+          "type": "string"
+        },
+        "thesis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Thesis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Labelled \"Thesis\" for a completed degree, \"Research topic\" for one in progress (no endDate)."
+        },
+        "score": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"Final Grade: 110/110 cum laude\" (the prefix is stripped for the website). Omit while in progress.",
+          "title": "Score"
+        }
+      },
+      "required": [
+        "institution",
+        "location",
+        "startDate",
+        "studyType",
+        "area"
+      ],
+      "title": "Education",
+      "type": "object"
+    },
+    "Thesis": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "supervisors": {
+          "description": "Comma-separated names, e.g. \"Marco Anisetti, Claudio Agostino Ardagna\".",
+          "minLength": 1,
+          "title": "Supervisors",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "supervisors"
+      ],
+      "title": "Thesis",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Education"
+  },
+  "minItems": 1,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

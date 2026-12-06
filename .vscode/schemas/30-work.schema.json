@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "Work": {
+      "additionalProperties": false,
+      "properties": {
+        "startDate": {
+          "description": "Month and year, \"MM/YYYY\" (e.g. \"09/2024\").",
+          "pattern": "^(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Startdate",
+          "type": "string"
+        },
+        "endDate": {
+          "description": "Month and year, \"MM/YYYY\" (e.g. \"09/2024\").",
+          "pattern": "^(0[1-9]|1[0-2])/\\d{4}$",
+          "title": "Enddate",
+          "type": "string"
+        },
+        "name": {
+          "description": "Employer / organization.",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "position": {
+          "minLength": 1,
+          "title": "Position",
+          "type": "string"
+        },
+        "summary": {
+          "description": "One line, printed in italics above the highlights.",
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "highlights": {
+          "description": "Bullet points (Markdown emphasis allowed).",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Highlights",
+          "type": "array"
+        }
+      },
+      "required": [
+        "startDate",
+        "endDate",
+        "name",
+        "location",
+        "position",
+        "summary",
+        "highlights"
+      ],
+      "title": "Work",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Work"
+  },
+  "minItems": 1,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

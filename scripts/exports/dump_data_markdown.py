@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Dumps every data/*.json file, in filename order (which is render order,
-see the numeric prefixes), as a single Markdown reference document - once
-fully in English, then fully in Italian. Nothing is hand-picked or curated
-per domain: the whole JSON structure of every file is walked and rendered
+see the numeric prefixes), as a single Markdown reference document. Nothing
+is hand-picked or curated per domain: the whole JSON structure of every file
+is walked and rendered
 generically (keys as labels, lists as items), so a field added to any data
 file later shows up here automatically - nothing is ever silently left out.
 
@@ -12,34 +12,20 @@ LinkedIn/Indeed profile by hand). Output is real Markdown - **bold**/*italic*
 already in the source JSON is passed through as-is, untouched, since a
 Markdown viewer renders it correctly; nothing here is stripped or reworded.
 
-Usage: python3 scripts-website-data/dump_data_markdown.py [output-path]
+Usage: python3 scripts/exports/dump_data_markdown.py [output-path]
        (defaults to cv_dump_linkedin.md at the repo root if omitted)
 """
 
-import glob
-import json
 import os
 import sys
+from pathlib import Path
 
-REPO_ROOT = os.path.join(os.path.dirname(__file__), "..")
-DATA_DIR = os.path.join(REPO_ROOT, "data")
-DEFAULT_OUTPUT = os.path.join(REPO_ROOT, "cv_dump_linkedin.md")
+# Puts scripts/ on the import path so the shared `cvdata` package (validated
+# loading of data/*.json) is importable when this file is run directly.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cvdata import DATA_DIR, load  # noqa: E402
 
-
-def resolve(value, lang):
-    """Recursively replaces every bilingual {"en": ..., "it": ...} dict with
-    just the value for `lang` (falling back to whichever language is present,
-    so nothing is silently dropped if one is missing) - everything else
-    (plain dicts, lists, scalars) is left as-is. After this, the structure's
-    dict/list/scalar shape is unambiguous - no more bilingual dicts hiding
-    inside what render_value needs to treat as a plain scalar."""
-    if isinstance(value, dict) and value and set(value.keys()) <= {"en", "it"}:
-        return resolve(value.get(lang, value.get("en", value.get("it"))), lang)
-    if isinstance(value, dict):
-        return {key: resolve(val, lang) for key, val in value.items()}
-    if isinstance(value, list):
-        return [resolve(item, lang) for item in value]
-    return value
+DEFAULT_OUTPUT = os.path.join(DATA_DIR.parent, "cv_dump_linkedin.md")
 
 
 def render_value(value, indent=""):
@@ -71,11 +57,10 @@ def render_value(value, indent=""):
     return str(value)
 
 
-def render_file(path, lang):
-    with open(path, encoding="utf-8") as f:
-        data = resolve(json.load(f), lang)
+def render_file(path):
+    data = load(path.name)
 
-    lines = [f"## {os.path.basename(path)}", ""]
+    lines = [f"## {path.name}", ""]
     if isinstance(data, list):
         for i, entry in enumerate(data, start=1):
             lines.append(f"### Entry {i}")
@@ -87,14 +72,9 @@ def render_file(path, lang):
     return "\n".join(lines)
 
 
-def render_language(lang, label):
-    paths = sorted(glob.glob(os.path.join(DATA_DIR, "*.json")))
-    sections = [render_file(path, lang) for path in paths]
-    return f"# {label}\n\n" + "\n---\n\n".join(sections)
-
-
 def build():
-    return render_language("en", "English") + "\n\n===\n\n" + render_language("it", "Italiano") + "\n"
+    paths = sorted(DATA_DIR.glob("*.json"))
+    return "\n---\n\n".join(render_file(path) for path in paths) + "\n"
 
 
 def main():

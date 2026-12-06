@@ -2,35 +2,17 @@
   {
     "id": "apiguard-assurance",
     "importance": 10,
-    "name": {
-      "en": "APIGuard Assurance",
-      "it": "APIGuard Assurance"
-    },
+    "name": "APIGuard Assurance",
     "category": "Academic",
-    "course": {
-      "en": "Master's Thesis Project (A.Y. 2025/2026)",
-      "it": "Progetto della Tesi Magistrale (A.A. 2025/2026)"
-    },
-    "description": {
-      "en": "Development of an API-agnostic, contract-driven tool for REST API security assurance, with a particular focus on semantic security violations that traditional functional and syntactic testing does not capture.",
-      "it": "Sviluppo di un tool API-agnostico e contract-driven per la security assurance di API REST, con particolare attenzione alle violazioni di sicurezza semantiche che il testing funzionale e sintattico tradizionale non rileva."
-    },
-    "highlights": {
-      "en": [
-        "Built in **Python 3.12**, with a **dynamic test-discovery mechanism** allowing new security checks to be added without modifying the core engine.",
-        "Implemented *specified oracles* directly in each test's code: every check encodes its own evaluation criterion, derived from the domain knowledge of the control under test.",
-        "Enforced **strict static typing** (mypy) and **runtime validation** (Pydantic), with full documentation coverage across the public API.",
-        "Built **reproducible packages** with **Hatch**, verifying identical SHA-256 hashes across repeated builds.",
-        "Designed an **extensible** connector architecture to integrate external security scanners, decoupling test logic from tool-specific output parsing."
-      ],
-      "it": [
-        "Sviluppato in **Python 3.12**, con un **meccanismo di discovery dinamica dei test** che consente di aggiungere nuove verifiche senza modificare il core dell'engine.",
-        "Implementati gli *specified oracles* direttamente nel codice di ogni test: ogni verifica codifica il proprio criterio di valutazione, derivato dalla conoscenza di dominio del controllo testato.",
-        "Applicati **type-checking statico rigoroso** (mypy) e **validazione a runtime** (Pydantic), con copertura completa della documentazione sull'API pubblica.",
-        "Realizzate **build riproducibili** con **Hatch**, verificando hash SHA-256 identici su esecuzioni ripetute.",
-        "Progettata un'architettura di connector **estensibile** per l'integrazione di scanner di sicurezza esterni, disaccoppiando la logica dei test dal parsing specifico di ciascun tool."
-      ]
-    },
+    "course": "Master's Thesis Project (A.Y. 2025/2026)",
+    "description": "Development of an API-agnostic, contract-driven tool for REST API security assurance, with a particular focus on semantic security violations that traditional functional and syntactic testing does not capture.",
+    "highlights": [
+      "Built in **Python 3.12**, with a **dynamic test-discovery mechanism** allowing new security checks to be added without modifying the core engine.",
+      "Implemented *specified oracles* directly in each test's code: every check encodes its own evaluation criterion, derived from the domain knowledge of the control under test.",
+      "Enforced **strict static typing** (mypy) and **runtime validation** (Pydantic), with full documentation coverage across the public API.",
+      "Built **reproducible packages** with **Hatch**, verifying identical SHA-256 hashes across repeated builds.",
+      "Designed an **extensible** connector architecture to integrate external security scanners, decoupling test logic from tool-specific output parsing."
+    ],
     "keywords": [
       "Python",
       "Pydantic",
@@ -45,33 +27,16 @@
   {
     "id": "event-driven-iot-kafka-kong",
     "importance": 20,
-    "name": {
-      "it": "Architettura IoT Event-Driven (Kafka + Kong)",
-      "en": "Event-Driven IoT Architecture (Kafka + Kong)"
-    },
+    "name": "Event-Driven IoT Architecture (Kafka + Kong)",
     "category": "Academic",
-    "course": {
-      "it": "Progetto del corso di Cloud Computing Technologies (A.A. 2025/2026)",
-      "en": "Cloud Computing Technologies Course Project (A.Y. 2025/2026)"
-    },
-    "description": {
-      "it": "Sviluppo di un'infrastruttura a microservizi cloud-native su Kubernetes per l'ingestione e il monitoraggio IoT, con particolare attenzione a **proprietà non funzionali** quali scalabilità, tolleranza ai guasti e sicurezza edge-to-core.",
-      "en": "Development of a cloud-native microservices infrastructure on Kubernetes for IoT ingestion and monitoring, with a particular focus on **non-functional properties** such as scalability, fault tolerance, and edge-to-core security."
-    },
-    "highlights": {
-      "it": [
-        "Architettura a microservizi basata su **Apache Kafka** in modalità KRaft (senza ZooKeeper) per il disaccoppiamento asincrono e la gestione affidabile dei messaggi (*Zero Data Loss*).",
-        "Integrazione di **Kong API Gateway** per implementare il pattern *Gateway Offloading*, centralizzando all'edge autenticazione (API Key), Rate Limiting e Load Balancing.",
-        "Storage layer ottimizzato su **MongoDB** tramite **Time Series Collections** e compressione ibrida (LZ4/Zstd) per massimizzare l'efficienza dello storage e le performance analitiche.",
-        "Orchestrazione **Kubernetes** completa gestita via **Helm**, con scalabilità automatica (HPA) e sicurezza avanzata (Secrets, TLS/SASL) per soddisfare i requisiti non funzionali."
-      ],
-      "en": [
-        "Microservices architecture based on **Apache Kafka** in KRaft mode (ZooKeeper-less) for asynchronous decoupling and reliable message handling (*Zero Data Loss*).",
-        "Integration of **Kong API Gateway** to implement the *Gateway Offloading* pattern, centralizing Authentication (API Key), Rate Limiting, and Load Balancing at the edge.",
-        "Storage layer optimized on **MongoDB** using **Time Series Collections** and hybrid compression (LZ4/Zstd) to maximize storage efficiency and analytical performance.",
-        "Full **Kubernetes** orchestration managed via **Helm**, featuring automatic scalability (HPA) and advanced security (Secrets, TLS/SASL) to meet non-functional requirements."
-      ]
-    },
+    "course": "Cloud Computing Technologies Course Project (A.Y. 2025/2026)",
+    "description": "Development of a cloud-native microservices infrastructure on Kubernetes for IoT ingestion and monitoring, with a particular focus on **non-functional properties** such as scalability, fault tolerance, and edge-to-core security.",
+    "highlights": [
+      "Microservices architecture based on **Apache Kafka** in KRaft mode (ZooKeeper-less) for asynchronous decoupling and reliable message handling (*Zero Data Loss*).",
+      "Integration of **Kong API Gateway** to implement the *Gateway Offloading* pattern, centralizing Authentication (API Key), Rate Limiting, and Load Balancing at the edge.",
+      "Storage layer optimized on **MongoDB** using **Time Series Collections** and hybrid compression (LZ4/Zstd) to maximize storage efficiency and analytical performance.",
+      "Full **Kubernetes** orchestration managed via **Helm**, featuring automatic scalability (HPA) and advanced security (Secrets, TLS/SASL) to meet non-functional requirements."
+    ],
     "keywords": [
       "Kubernetes",
       "Kafka (Strimzi)",
@@ -85,63 +50,29 @@
   {
     "id": "ftp-client-server",
     "importance": 30,
-    "name": {
-      "en": "FTP Client and Server",
-      "it": "Client e Server FTP"
-    },
+    "name": "FTP Client and Server",
     "category": "Academic",
-    "course": {
-      "en": "Computer Networks Course Project (A.Y. 2022-2023)",
-      "it": "Progetto del corso di Reti di Calcolatori (A.A. 2022-2023)"
-    },
-    "description": {
-      "en": "Developed a multi-threaded **FTP-compliant** client-server application in **C** for file transfer, fully interoperable with **FileZilla**.",
-      "it": "Sviluppo di un'applicazione client-server **FTP-compliant** multi-thread in **C** per il trasferimento di file, completamente interoperabile con **FileZilla**."
-    },
-    "highlights": {
-      "en": [
-        "Architecture: Multi-threaded server based on **Socket Programming** for concurrent session management.",
-        "Data Modes: Native support for both Active (PORT) and Passive (PASV) data transfer modes.",
-        "Protocol Management: Implemented essential *FTP commands* (e.g., USER, PASS, LIST, RETR, STOR, CWD...)",
-        "**Key skills:** **C**, **socket programming**, **multithreading**, **network protocols**, **FTP**, **Git**."
-      ],
-      "it": [
-        "Architettura: Server multi-threaded basato su **Socket Programming** per la gestione concorrente delle sessioni.",
-        "Modalità di Trasferimento: Supporto nativo per entrambe le modalità di trasferimento dati Attiva (PORT) e Passiva (PASV).",
-        "Gestione del Protocollo: Implementazione dei comandi *FTP* essenziali (es. USER, PASS, LIST, RETR, STOR, CWD...).",
-        "**Competenze chiave:** **C**, **socket programming**, **multithreading**, **protocolli di rete**, **FTP**, **Git**."
-      ]
-    }
+    "course": "Computer Networks Course Project (A.Y. 2022-2023)",
+    "description": "Developed a multi-threaded **FTP-compliant** client-server application in **C** for file transfer, fully interoperable with **FileZilla**.",
+    "highlights": [
+      "Architecture: Multi-threaded server based on **Socket Programming** for concurrent session management.",
+      "Data Modes: Native support for both Active (PORT) and Passive (PASV) data transfer modes.",
+      "Protocol Management: Implemented essential *FTP commands* (e.g., USER, PASS, LIST, RETR, STOR, CWD...)",
+      "**Key skills:** **C**, **socket programming**, **multithreading**, **network protocols**, **FTP**, **Git**."
+    ]
   },
   {
     "id": "exhibition-web-app",
     "importance": 40,
-    "name": {
-      "en": "Exhibition Web App",
-      "it": "Web App per Esposizioni"
-    },
+    "name": "Exhibition Web App",
     "category": "Academic",
-    "course": {
-      "en": "Web and Mobile Programming Course Project (A.Y. 2021-2022)",
-      "it": "Progetto del corso di Programmazione Web e Mobile (A.A. 2021-2022)"
-    },
-    "description": {
-      "en": "Built a dynamic web application serving as a digital portfolio for displaying multimedia content.",
-      "it": "Sviluppo di un'applicazione web dinamica che funge da portfolio digitale per la visualizzazione di contenuti multimediali."
-    },
-    "highlights": {
-      "en": [
-        "Developed the backend with *Node.js/Express* and the frontend with *HTML5*, *CSS3*, *JavaScript/jQuery*.",
-        "Integrated *MongoDB* for document-oriented storage and *AJAX* for asynchronous client-server communication (GET, POST, DELETE).",
-        "Managed source code and collaboration using **Git** and **GitHub**.",
-        "**Key skills:** *Node.js*, *Express*, *MongoDB*, *AJAX*, *REST APIs*, *jQuery*, **Git**."
-      ],
-      "it": [
-        "Sviluppo del backend con *Node.js/Express* e del frontend con *HTML5*, *CSS3*, *JavaScript/jQuery*.",
-        "Integrazione di *MongoDB* per l'archiviazione orientata ai documenti e di *AJAX* per la comunicazione asincrona client-server (GET, POST, DELETE).",
-        "Gestione del codice sorgente e della collaborazione utilizzando **Git** e **GitHub**.",
-        "**Competenze chiave:** *Node.js*, *Express*, *MongoDB*, *AJAX*, *REST APIs*, *jQuery*, **Git**."
-      ]
-    }
+    "course": "Web and Mobile Programming Course Project (A.Y. 2021-2022)",
+    "description": "Built a dynamic web application serving as a digital portfolio for displaying multimedia content.",
+    "highlights": [
+      "Developed the backend with *Node.js/Express* and the frontend with *HTML5*, *CSS3*, *JavaScript/jQuery*.",
+      "Integrated *MongoDB* for document-oriented storage and *AJAX* for asynchronous client-server communication (GET, POST, DELETE).",
+      "Managed source code and collaboration using **Git** and **GitHub**.",
+      "**Key skills:** *Node.js*, *Express*, *MongoDB*, *AJAX*, *REST APIs*, *jQuery*, **Git**."
+    ]
   }
 ]

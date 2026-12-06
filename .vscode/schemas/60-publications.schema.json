@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "Publication": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable id, e.g. \"manzi2026itadata\". The citation lives in data/bibtex/<id>.bib (pasted as-is: hand-written while submitted, the publisher's one once published) and its key must equal this id. Referenced by 65-presentations.json.",
+          "pattern": "^[A-Za-z0-9_:.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "description": "PDF/website wording: \"Submitted to\" / \"Accepted at\" / \"Published in\" <venue>.",
+          "enum": [
+            "submitted",
+            "accepted",
+            "published"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "venue": {
+          "description": "e.g. \"ITADATA 2026\".",
+          "minLength": 1,
+          "title": "Venue",
+          "type": "string"
+        },
+        "venueAbbr": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Website venue badge; needs a matching entry in the website's _data/venues.yml.",
+          "title": "Venueabbr"
+        },
+        "year": {
+          "pattern": "^\\d{4}$",
+          "title": "Year",
+          "type": "string"
+        },
+        "date": {
+          "description": "Shown in the PDF's date column, e.g. \"Jun 2026\".",
+          "minLength": 1,
+          "title": "Date",
+          "type": "string"
+        },
+        "authors": {
+          "description": "Plain string, e.g. \"Enea Manzi, Marco Anisetti\".",
+          "minLength": 1,
+          "title": "Authors",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "abstract": {
+          "minLength": 1,
+          "title": "Abstract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "venue",
+        "year",
+        "date",
+        "authors",
+        "title",
+        "abstract"
+      ],
+      "title": "Publication",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Publication"
+  },
+  "minItems": 0,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "Project": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable slug (lowercase, dash-separated). Assigned once, never changed: the website matches its project pages on it.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "importance": {
+          "description": "Display order on the website (steps of 10), independent of this array's order.",
+          "exclusiveMinimum": 0,
+          "title": "Importance",
+          "type": "integer"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "category": {
+          "description": "e.g. \"Academic\".",
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "course": {
+          "description": "Context line, e.g. \"Master's Thesis Project (A.Y. 2025/2026)\".",
+          "minLength": 1,
+          "title": "Course",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "highlights": {
+          "description": "Bullet points (Markdown emphasis allowed).",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Highlights",
+          "type": "array"
+        },
+        "keywords": {
+          "description": "Website only (technology tags).",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "importance",
+        "name",
+        "category",
+        "course",
+        "description",
+        "highlights"
+      ],
+      "title": "Project",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Project"
+  },
+  "minItems": 0,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

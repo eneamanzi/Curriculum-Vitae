@@ -1,43 +1,36 @@
 {
+    // LaTeX Workshop: ogni compilazione (Ctrl+S su un .tex, o al salvataggio di un
+    // data/*.json, che il loader Lua registra come dipendenza) valida prima i dati;
+    // se la validazione fallisce la ricetta si ferma e il PDF non viene compilato.
+    // Il dettaglio degli errori è nel pannello Output > "LaTeX Compiler".
+    //
+    // Il PDF si chiama come il .tex (cv.pdf, cover_letter.pdf), SENZA -jobname, qui
+    // come in CI: LaTeX Workshop ricava i nomi di .pdf/.fls/.synctex dal nome del
+    // .tex e ignora -jobname, quindi con un nome diverso non troverebbe il PDF (View
+    // PDF, SyncTeX) né il .fls, cioè non saprebbe quali JSON osservare.
     "latex-workshop.latex.recipes": [
         {
-            "name": "Compila TUTTO (ITA + ENG)",
+            "name": "Valida dati + compila",
             "tools": [
-                "build_english",
-                "build_italian"
-            ]
-        },
-        {
-            "name": "Solo Inglese",
-            "tools": [
-                "build_english"
-            ]
-        },
-        {
-            "name": "Solo Italiano",
-            "tools": [
-                "build_italian"
+                "validate_data",
+                "latexmk"
             ]
         }
     ],
+    // .latexmkrc mette i file ausiliari (.fls compreso) in .temp/; LaTeX Workshop
+    // non legge .latexmkrc, quindi glielo si dice qui.
+    "latex-workshop.latex.auxDir": ".temp",
     "latex-workshop.latex.tools": [
         {
-            "name": "build_english",
-            "command": "latexmk",
+            "name": "validate_data",
+            "command": "python",
             "args": [
-                "-cd",
-                "-synctex=1",
-                "-interaction=nonstopmode",
-                "-file-line-error",
-                "-lualatex",
-                "-jobname=%DOCFILE%_english",
-                "-outdir=%OUTDIR%",
-                "%DOC%"
+                "%WORKSPACE_FOLDER%/scripts/validate_data.py"
             ],
             "env": {}
         },
         {
-            "name": "build_italian",
+            "name": "latexmk",
             "command": "latexmk",
             "args": [
                 "-cd",
@@ -45,13 +38,28 @@
                 "-interaction=nonstopmode",
                 "-file-line-error",
                 "-lualatex",
-                "-jobname=%DOCFILE%_italian",
-                "-e",
-                "$lualatex='lualatex %O \\def\\makeitalian{1} \\input{%S}'",
                 "-outdir=%OUTDIR%",
                 "%DOC%"
             ],
             "env": {}
         }
+    ],
+
+    // Autocompletamento, documentazione al passaggio del mouse ed errori sottolineati
+    // mentre si modificano i file in data/. Gli schemi sono GENERATI da
+    // scripts/cvdata/models.py: dopo averlo modificato, rigenerali con
+    //   python scripts/validate_data.py --write-schemas
+    "json.schemas": [
+        { "fileMatch": ["/data/10-personal.json"], "url": "./.vscode/schemas/10-personal.schema.json" },
+        { "fileMatch": ["/data/20-education.json"], "url": "./.vscode/schemas/20-education.schema.json" },
+        { "fileMatch": ["/data/30-work.json"], "url": "./.vscode/schemas/30-work.schema.json" },
+        { "fileMatch": ["/data/40-research.json"], "url": "./.vscode/schemas/40-research.schema.json" },
+        { "fileMatch": ["/data/50-projects.json"], "url": "./.vscode/schemas/50-projects.schema.json" },
+        { "fileMatch": ["/data/60-publications.json"], "url": "./.vscode/schemas/60-publications.schema.json" },
+        { "fileMatch": ["/data/65-presentations.json"], "url": "./.vscode/schemas/65-presentations.schema.json" },
+        { "fileMatch": ["/data/68-training.json"], "url": "./.vscode/schemas/68-training.schema.json" },
+        { "fileMatch": ["/data/70-languages.json"], "url": "./.vscode/schemas/70-languages.schema.json" },
+        { "fileMatch": ["/data/80-skills.json"], "url": "./.vscode/schemas/80-skills.schema.json" },
+        { "fileMatch": ["/data/90-meta.json"], "url": "./.vscode/schemas/90-meta.schema.json" }
     ]
 }

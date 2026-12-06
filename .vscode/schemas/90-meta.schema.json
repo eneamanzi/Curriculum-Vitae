@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "gdpr": {
+      "description": "PDF-only footer (privacy consent); never reaches the website.",
+      "minLength": 1,
+      "title": "Gdpr",
+      "type": "string"
+    }
+  },
+  "required": [
+    "gdpr"
+  ],
+  "title": "Meta",
+  "type": "object",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

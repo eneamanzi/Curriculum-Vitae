@@ -1,83 +1,35 @@
 [
   {
-    "name": {
-      "en": "SESAR Lab, University of Milan",
-      "it": "SESAR Lab, Università degli Studi di Milano"
-    },
-    "location": {
-      "en": "Milan, IT",
-      "it": "Milano, IT"
-    },
+    "name": "SESAR Lab, University of Milan",
+    "location": "Milan, IT",
     "startDate": "12/2025",
     "endDate": "07/2026",
-    "position": {
-      "en": "Curricular Internship for Master's Thesis",
-      "it": "Tirocinio Curricolare Interno per Tesi Magistrale"
-    },
-    "summary": {
-      "en": "Secure Service-oriented Architectures Research Lab (SESAR Lab)",
-      "it": "Secure Service-oriented Architectures Research Lab (SESAR Lab)"
-    },
-    "highlights": {
-      "en": [
-        "Designed and implemented **APIGuard Assurance**, an **API-agnostic**, **contract-driven** tool for automated REST API **security assurance** based on a taxonomy of eight domains and *specified oracles* to establish **trust** in automated verdicts, validated against a real-world target."
-      ],
-      "it": [
-        "Progettato e implementato **APIGuard Assurance**, un tool **API-agnostico** e **contract-driven** per la **security assurance** automatizzata di API REST basato su una tassonomia di otto domini e su *specified oracles* per stabilire **fiducia** nei verdetti automatizzati, validato contro un target reale."
-      ]
-    }
+    "position": "Curricular Internship for Master's Thesis",
+    "summary": "Secure Service-oriented Architectures Research Lab (SESAR Lab)",
+    "highlights": [
+      "Designed and implemented **APIGuard Assurance**, an **API-agnostic**, **contract-driven** tool for automated REST API **security assurance** based on a taxonomy of eight domains and *specified oracles* to establish **trust** in automated verdicts, validated against a real-world target."
+    ]
   },
   {
-    "name": {
-      "en": "SESAR Lab, University of Milan",
-      "it": "SESAR Lab, Università degli Studi di Milano"
-    },
-    "location": {
-      "en": "Milan, IT",
-      "it": "Milano, IT"
-    },
+    "name": "SESAR Lab, University of Milan",
+    "location": "Milan, IT",
     "startDate": "03/2024",
     "endDate": "09/2024",
-    "position": {
-      "en": "Curricular Internship for Bachelor’s Thesis",
-      "it": "Tirocinio Curricolare Interno per Tesi Triennale"
-    },
-    "summary": {
-      "en": "Secure Service-oriented Architectures Research Lab (SESAR Lab)",
-      "it": "Secure Service-oriented Architectures Research Lab (SESAR Lab)"
-    },
-    "highlights": {
-      "en": [
-        "Contributed to the design and implementation of an **Assurance Engine** for the verification of **non-functional properties (NFP)** in distributed systems, built in **Rust** and deployed on **Kubernetes**, developing a new connector to integrate **Elasticsearch** as an **observability** backend."
-      ],
-      "it": [
-        "Contribuito alla progettazione e implementazione di un **Assurance Engine** per la verifica di **proprietà non funzionali (PNF)** in sistemi distribuiti, sviluppato in **Rust** e deployato su **Kubernetes**, sviluppando un nuovo connector per l'integrazione di **Elasticsearch** come backend di **observability**."
-      ]
-    }
+    "position": "Curricular Internship for Bachelor’s Thesis",
+    "summary": "Secure Service-oriented Architectures Research Lab (SESAR Lab)",
+    "highlights": [
+      "Contributed to the design and implementation of an **Assurance Engine** for the verification of **non-functional properties (NFP)** in distributed systems, built in **Rust** and deployed on **Kubernetes**, developing a new connector to integrate **Elasticsearch** as an **observability** backend."
+    ]
   },
   {
     "name": "DaTrik Solutions",
-    "location": {
-      "en": "Casargo, IT",
-      "it": "Casargo, LC"
-    },
+    "location": "Casargo, IT",
     "startDate": "01/2020",
     "endDate": "02/2020",
-    "position": {
-      "en": "WBL: web developer",
-      "it": "PCTO scolastico: programmatore web"
-    },
-    "summary": {
-      "en": "High school work-based-learning",
-      "it": "Percorsi per le Competenze Trasversali e per l'Orientamento (PCTO) durante la scuola superiore"
-    },
-    "highlights": {
-      "en": [
-        "Developed a web application using HTML, JavaScript, and jQuery as part of a high school work-based learning program (PCTO)."
-      ],
-      "it": [
-        "Sviluppata un'applicazione web con HTML, JavaScript e jQuery nell'ambito di un percorso PCTO durante la scuola superiore."
-      ]
-    }
+    "position": "WBL: web developer",
+    "summary": "High school work-based-learning",
+    "highlights": [
+      "Developed a web application using HTML, JavaScript, and jQuery as part of a high school work-based learning program (PCTO)."
+    ]
   }
 ]

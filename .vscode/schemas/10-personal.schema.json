@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "description": "Location line printed in the PDF header (and cover letter), e.g. \"Milan, Italy\".",
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+        },
+        "city": {
+          "description": "Used next to the signature date and on the website.",
+          "minLength": 1,
+          "title": "City",
+          "type": "string"
+        },
+        "region": {
+          "minLength": 1,
+          "title": "Region",
+          "type": "string"
+        },
+        "countryCode": {
+          "description": "ISO country code, e.g. \"IT\".",
+          "pattern": "^[A-Z]{2}$",
+          "title": "Countrycode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "city",
+        "region",
+        "countryCode"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "description": "Only these networks are rendered by the PDF loader; add support there before adding a new one here.",
+          "enum": [
+            "LinkedIn",
+            "GitHub",
+            "WhatsApp"
+          ],
+          "title": "Network",
+          "type": "string"
+        },
+        "username": {
+          "minLength": 1,
+          "title": "Username",
+          "type": "string"
+        },
+        "url": {
+          "description": "Profile URL; \"\" hides the profile on the website (e.g. WhatsApp).",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "network",
+        "username",
+        "url"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "surname": {
+      "minLength": 1,
+      "title": "Surname",
+      "type": "string"
+    },
+    "label": {
+      "description": "Title printed under the name in the PDF header.",
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "websiteLabel": {
+      "description": "Tagline shown on the website (different from `label`).",
+      "minLength": 1,
+      "title": "Websitelabel",
+      "type": "string"
+    },
+    "summary": {
+      "description": "\"Professional Summary\" bio shown on the website.",
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "email": {
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "title": "Email",
+      "type": "string"
+    },
+    "phone": {
+      "minLength": 1,
+      "title": "Phone",
+      "type": "string"
+    },
+    "url": {
+      "description": "Homepage, without protocol (also encoded in the PDF's QR code).",
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "location": {
+      "$ref": "#/$defs/Location"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/Profile"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
+    "image": {
+      "description": "Photo path relative to the repo root, without extension (e.g. \"img/cv_pic_resized\").",
+      "minLength": 1,
+      "title": "Image",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "surname",
+    "label",
+    "websiteLabel",
+    "summary",
+    "email",
+    "phone",
+    "url",
+    "location",
+    "profiles",
+    "image"
+  ],
+  "title": "Personal",
+  "type": "object",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}

@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "Language": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "minLength": 1,
+          "title": "Language",
+          "type": "string"
+        },
+        "fluency": {
+          "minLength": 1,
+          "title": "Fluency",
+          "type": "string"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. CEFR levels per skill.",
+          "title": "Details"
+        }
+      },
+      "required": [
+        "language",
+        "fluency"
+      ],
+      "title": "Language",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Language"
+  },
+  "minItems": 1,
+  "type": "array",
+  "$comment": "AUTO-GENERATED from scripts/cvdata/models.py by validate_data.py --write-schemas. Do not edit."
+}
