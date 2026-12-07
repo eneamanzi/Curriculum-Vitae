@@ -7,24 +7,22 @@ Open items and ideas for this repo and the website it feeds. Tick or delete item
 - [ ] **ITADATA 2026 paper**, once published:
   - paste the publisher's BibTeX into `data/bibtex/manzi2026itadata.bib`;
   - in `data/60-publications.json`, set `status` to `"published"` and the real `date`.
-- [ ] **Huawei training**: when the certificate arrives, add `hours`, `ects` and `certificateUrl` in `data/68-training.json`.
+- [ ] **Huawei training**: when the certificate arrives, add `hours`, `ects` and `certificateUrl` in `data/68-training.json`. The course ended with an exam: if passed, say so in a highlight. If the certificate turns out to be a named Huawei certification (e.g. HCIA-…, with a certificate ID), consider a separate "Certifications" section.
 
-## Content review (postponed)
+## Content review
 
-- [ ] **SESAR Lab overlap.** The two SESAR Lab internships appear in both Work Experience and Research Activities, with the same dates and overlapping text. APIGuard also appears in Projects. A possible direction: a single "Research Experience" section that includes the role, keeping APIGuard in Projects.
-- [ ] **Weak entries for a Ph.D. CV:**
-  - skills "Fresh OS installation" and "Visual Studio Code, GitHub";
-  - generic soft skills;
-  - the 2020 PCTO (DaTrik Solutions) in Work Experience.
-
-## Code
-
-- [ ] Tidy `commons/lua_data_loader.tex` (indentation and small clean-ups), keeping the PDF unchanged.
+- [ ] **Merge SESAR Lab into "Research Experience".** Agreed on 2026-12-06, to be done calmly, re-reading how the texts merge. The two SESAR Lab internships appear in both Work Experience and Research Activities. Plan:
+  - one "Research Experience" section right after Education; each entry has the role as title (e.g. "Research Intern (Master's Thesis)"), the lab and the detailed research bullets;
+  - drop the SESAR entries from Work Experience, merging into the research bullets anything worth keeping from their single highlight;
+  - keep the thesis title and supervisors in Education, and APIGuard in Projects (it describes the software, not the method);
+  - technical side: a `position` field for research entries, used by the PDF and the site (`research.liquid` already shows `position`); `30-work.json` becomes optional if it ends up empty.
+- [ ] Possibly add a short "Research Interests" line (4–7 topics), as academic CV guides suggest.
+- Skills stay as they are for now (decided 2026-12-06), "Tools" included.
 
 ## Website (eneamanzi.github.io)
 
 - [ ] Rewrite `_projects/cv-automation.md`. It still describes the old architecture: bilingual CV, two workflows, the old scripts.
-- [ ] Decide whether to show Presentations on the `/cv/` page. Today they appear only in the PDF and as notes in `papers.bib`. If so, also consider moving Training next to it, to follow the PDF order (today it is near the end of the page).
+- [ ] **Move the site's workflows to Ruby 3.4 before 31 March 2027**, when Ruby 3.3 reaches end of life. Since the switch of GitHub runners to ubuntu-26.04, they use `ruby-version: "3.3"` (latest 3.3.x). Do it when upstream al-folio does, or after a successful test build.
 - [ ] Refresh the checksums in `.al-folio-overrides.yml`. The one for `_includes/cv/render.liquid` was already out of date before the "Training" rename. Run `bundle install`, then `bundle exec al-folio upgrade overrides accept --all`.
 
 ## Ideas (maybe later)

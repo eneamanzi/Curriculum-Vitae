@@ -170,6 +170,33 @@ def build_publications() -> list:
     ]
 
 
+def presentation_when(pres: dict) -> str:
+    """Exact days when known ("10–12 Nov 2026"), otherwise month and year ("Nov 2026")."""
+    y, m, _ = dates.parse(pres["startDate"])
+    return dates.day_range(pres["startDate"], pres.get("endDate")) or f"{dates.MONTHS[m - 1]} {y}"
+
+
+def presentation_title(pres: dict, pubs_by_id: dict) -> str:
+    # A talk about a paper reuses the paper's title (validation guarantees the id exists).
+    return pubs_by_id[pres["publication"]]["title"] if pres.get("publication") else pres["title"]
+
+
+def build_presentations() -> list:
+    # Not a JSON Resume section: rendered by the site's local override
+    # _includes/cv/render.liquid + presentations.liquid. Same content as the PDF.
+    pubs_by_id = {pub["id"]: pub for pub in load("60-publications.json")}
+    return [
+        {
+            "title": presentation_title(pres, pubs_by_id),
+            "event": pres["event"],
+            "location": pres["location"],
+            "date": dates.to_iso(pres["startDate"]),
+            "details": f"{PRESENTATION_LABELS[pres['type']]} • {presentation_when(pres)}",
+        }
+        for pres in load("65-presentations.json")
+    ]
+
+
 def build_certificates() -> list:
     # data/68-training.json -> JSON Resume `certificates`, already rendered by the
     # site's certificates.liquid. `url` is omitted (not "") without a certificate
@@ -205,6 +232,7 @@ def build_resume() -> dict:
         "research": build_research(),
         "projects": build_projects(),
         "publications": build_publications(),
+        "presentations": build_presentations(),
         "languages": [
             {"language": lang["language"], "fluency": lang["fluency"], "icon": ""} for lang in load("70-languages.json")
         ],
@@ -319,11 +347,8 @@ def presentation_notes() -> dict:
     for pres in load("65-presentations.json"):
         if not pres.get("publication"):
             continue
-        # Exact days when known, otherwise month and year ("Nov 2026").
-        y, m, _ = dates.parse(pres["startDate"])
-        when = dates.day_range(pres["startDate"], pres.get("endDate")) or f"{dates.MONTHS[m - 1]} {y}"
         notes.setdefault(pres["publication"], []).append(
-            f"{PRESENTATION_LABELS[pres['type']]} at {pres['event']}, {pres['location']}, {when}"
+            f"{PRESENTATION_LABELS[pres['type']]} at {pres['event']}, {pres['location']}, {presentation_when(pres)}"
         )
     return {pub_id: "; ".join(n) for pub_id, n in notes.items()}
 
