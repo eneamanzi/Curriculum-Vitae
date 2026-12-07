@@ -16,13 +16,21 @@ Open items and ideas for this repo and the website it feeds. Tick or delete item
   - drop the SESAR entries from Work Experience, merging into the research bullets anything worth keeping from their single highlight;
   - keep the thesis title and supervisors in Education, and APIGuard in Projects (it describes the software, not the method);
   - technical side: a `position` field for research entries, used by the PDF and the site (`research.liquid` already shows `position`); `30-work.json` becomes optional if it ends up empty.
-- [ ] Possibly add a short "Research Interests" line (4–7 topics), as academic CV guides suggest.
+- [ ] Possibly add a short "Research Interests" line (4–7 topics), as academic CV guides suggest. Not yet, decided 2026-12-07.
+- [ ] **Hide switches and CV variants** (idea from 2026-12-07; the data always stays fully written, only what is printed changes). Today, producing a CV without photo and personal data (asked by an administrative office) needs hand edits to the loader. Proposal, pending approval:
+  - an optional `"hidden": true` on any entry or category: never printed (PDF and website), still validated and kept in the data. Candidates: the high school diploma, the 2020 PCTO, the Soft Skills category;
+  - an optional `"hideIn": ["anonymous"]` on any entry: hidden only in that variant's PDF;
+  - a variant is a short file listing which personal fields to drop (photo, phone, email, address, profiles, GDPR text...), plus a 3-line wrapper such as `cv_anonymous.tex` (`\def\cvvariant{anonymous}` + `\input{cv}`), so Ctrl+S in VS Code builds `cv_anonymous.pdf`.
+  - Approved 2026-12-07 as a structure, to be done later, planned carefully but kept simple (no over-engineering).
+  - Variants are for the PDF only (the website always shows the full CV, minus `hidden` entries), but CI publishes them with a meaningful name next to the others on `pdf-release` (`cv_anonymous.pdf`). The CI step compiles every `cv*.tex` instead of a fixed list, so a new variant needs no workflow edit.
+  - Still to decide before starting: what exactly `anonymous` drops (proposal: photo, phone, email, address, website, profiles, GDPR text, and the "Milan, date" line, keeping the name), and whether other variants are wanted (e.g. a one-page CV).
 - Skills stay as they are for now (decided 2026-12-06), "Tools" included.
 
 ## Website (eneamanzi.github.io)
 
 - [ ] Rewrite `_projects/cv-automation.md`. It still describes the old architecture: bilingual CV, two workflows, the old scripts.
 - [ ] **Move the site's workflows to Ruby 3.4 before 31 March 2027**, when Ruby 3.3 reaches end of life. Since the switch of GitHub runners to ubuntu-26.04, they use `ruby-version: "3.3"` (latest 3.3.x). Do it when upstream al-folio does, or after a successful test build.
+- [ ] Optional: add `.github/dependabot.yml` (ecosystem `github-actions`) in both repos, so pinned action versions get update pull requests. The `JamesIves` action in the CV workflow could also be replaced by plain git commands; skipped on 2026-12-07 (same result, not better, and only testable on `main`).
 - [ ] Refresh the checksums in `.al-folio-overrides.yml`. The one for `_includes/cv/render.liquid` was already out of date before the "Training" rename. Run `bundle install`, then `bundle exec al-folio upgrade overrides accept --all`.
 
 ## Ideas (maybe later)

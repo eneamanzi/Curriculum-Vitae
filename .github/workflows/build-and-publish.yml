@@ -65,28 +65,23 @@ jobs:
     # ========================================================
     # 2. PDF
     # ========================================================
-    # VERSIONE DI TEX LIVE: tenerla allineata a quella installata in locale.
-    # Quando aggiorni LaTeX sul PC, aggiorna anche questo tag (in entrambi gli step),
-    # scegliendo il più vicino tra quelli disponibili su
-    # https://github.com/xu-cheng/latex-docker/pkgs/container/texlive-full
+    # IMMAGINE: texlive/texlive, mantenuta da Island of TeX (la comunità TeX; il
+    # TUG non pubblica immagini sue). "latest" cambia ogni settimana, quindi la
+    # fissiamo con il digest: stessa versione ad ogni esecuzione. È TeX Live 2026
+    # del 6 dicembre 2026.
+    #
+    # Per aggiornarla (quando aggiorni LaTeX sul PC): prendi il digest di "latest" da
+    # https://hub.docker.com/r/texlive/texlive/tags e sostituiscilo qui sotto.
     # Versioni diverse tra locale e CI = un pacchetto può comportarsi diversamente
     # (è successo con le icone: fontawesome6 ha rinominato \faCog in \faGear).
     #
     # Nessun -jobname: il PDF si chiama come il .tex (cv.pdf, cover_letter.pdf),
     # esattamente come quando si compila in locale da VS Code.
-    - name: Compile CV
-      uses: xu-cheng/latex-action@v3
-      with:
-        root_file: cv.tex
-        docker_image: ghcr.io/xu-cheng/texlive-full:20261001
-        args: -lualatex -interaction=nonstopmode -file-line-error
-
-    - name: Compile Cover Letter
-      uses: xu-cheng/latex-action@v3
-      with:
-        root_file: cover_letter.tex
-        docker_image: ghcr.io/xu-cheng/texlive-full:20261001
-        args: -lualatex -interaction=nonstopmode -file-line-error
+    - name: Compile CV and cover letter
+      run: |
+        docker run --rm -v "$PWD":/work -w /work \
+          texlive/texlive@sha256:eab4fd9417b9cbbdf2bc4e74cba339b8430c74efe35232ec95eb648119ca5064 \
+          sh -c 'for f in cv cover_letter; do latexmk -lualatex -interaction=nonstopmode -file-line-error $f.tex || exit 1; done'
 
     # ========================================================
     # 3. FILE PER IL SITO
@@ -113,7 +108,7 @@ jobs:
 
     - name: Deploy pdf-release branch
       if: github.event_name == 'push'
-      uses: JamesIves/github-pages-deploy-action@v4
+      uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
       with:
         folder: public_release
         branch: pdf-release

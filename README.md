@@ -147,7 +147,7 @@ Decided only in `scripts/cvdata/models.py`: every field is required (and non-emp
 A single GitHub Actions workflow, **`build-and-publish.yml`**, runs on every push that touches the data, the templates or the scripts. In order:
 
 1. **Validate** - `scripts/validate_data.py --check-schemas` (same checks as the VS Code build, plus: `.vscode/schemas/` in sync with `scripts/cvdata/models.py` and wired in `.vscode/settings.json`). Invalid data stops everything here.
-2. **Compile** both PDFs (`cv.pdf`, `cover_letter.pdf`) with a pinned TeX Live image - keep its tag aligned with your local TeX Live (see the comment in the workflow).
+2. **Compile** both PDFs (`cv.pdf`, `cover_letter.pdf`) with the community-maintained `texlive/texlive` Docker image, pinned by digest - when you update TeX Live locally, update the digest too (see the comment in the workflow).
 3. **Generate the website files** - `resume.json` (validated against the JSON Resume output model, then formatted with Prettier using the website's `--print-width 150`), `socials.yml`, `papers.bib`.
 4. **Publish** - the PDFs to the `pdf-release` branch, then everything for the website (`cv.pdf`, the three generated files, and any project page created by *the website's own* `scripts/scaffold_project_pages.py`) in **one commit** to `eneamanzi.github.io`.
 
