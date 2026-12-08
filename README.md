@@ -16,6 +16,7 @@ The PDFs are automatically generated and hosted on the `pdf-release` branch.
 | Document | Version | View |
 | :--- | :--- | :--- |
 | **Curriculum Vitae** | **English** | [**cv.pdf**](https://github.com/eneamanzi/curriculum-vitae/blob/pdf-release/cv.pdf) |
+| **Curriculum Vitae** | **English, without photo and contact details** | [**cv_anonymous.pdf**](https://github.com/eneamanzi/curriculum-vitae/blob/pdf-release/cv_anonymous.pdf) |
 | **Cover Letter** | **English** | [**cover_letter.pdf**](https://github.com/eneamanzi/curriculum-vitae/blob/pdf-release/cover_letter.pdf) |
 
 ## Architecture
@@ -40,18 +41,18 @@ A single GitHub Actions workflow builds and publishes everything (see [CI/CD](#c
 ## Project Structure
 
 * `data/`: **the database.** One JSON file per domain, numbered to reflect render order (step of 10, leaving room for future insertions):
-  * `10-personal.json` - name, contact info, location, social profiles, the website bio/tagline
+  * `10-personal.json` - name, contact info, location, social profiles, the website bio/tagline, and which header details each CV variant hides (`hideIn`)
   * `20-education.json` - degrees, thesis, grades
   * `30-work.json` - work experience
   * `40-research.json` - research activities (has no PDF/JSON-Resume standard equivalent - see `commons/lua_data_loader.tex` and `scripts/build_website.py` for how it's handled)
   * `50-projects.json` - personal/academic projects (each needs a stable `id`, `category`, and `importance` - see [Common Tasks](#common-tasks))
   * `60-publications.json` - papers; each one's citation is in `bibtex/<id>.bib`, pasted as-is - see [Common Tasks](#common-tasks)
   * `65-presentations.json` - talks/posters given at conferences (a talk about one of your papers references it by `id`, so the title is never typed twice) - see [Common Tasks](#common-tasks)
-  * `68-training.json` - courses and training programs (rendered as "Training" in the PDF, as "Certificates" on the website's CV page)
+  * `68-training.json` - courses and training programs (rendered as "Training" in the PDF, as "Training" on the website's CV page)
   * `70-languages.json` - spoken languages
   * `80-skills.json` - skills, including the "Soft Skills" category (rendered as its own section everywhere)
   * `90-meta.json` - GDPR/legal boilerplate (PDF-only, never reaches the website)
-* `cv.tex` / `cover_letter.tex`: the LaTeX templates. They call the Lua loader.
+* `cv.tex` / `cover_letter.tex`: the LaTeX templates. They call the Lua loader. `cv_<variant>.tex` (e.g. `cv_anonymous.tex`): three-line files that build a variant of the CV.
 * `commons/lua_data_loader.tex`: the Lua script that reads `data/*.json`, converts Markdown emphasis (`**bold**`/`*italic*`) to LaTeX, and populates the document sections.
 * `scripts/`: all the Python tooling (requirements: `scripts/requirements.txt`, just `pydantic`).
   * `validate_data.py`: **the data checker** - see [Data Validation](#data-validation).
@@ -122,6 +123,24 @@ Add an entry to `data/68-training.json`: `name`, `provider`, `location` (or `"On
 **Add or update a skill category / language**
 `data/80-skills.json` (keywords support Markdown emphasis, stripped automatically for the website since that template doesn't render it) / `data/70-languages.json`. The `"Soft Skills"` category name is special-cased everywhere (own section, per-item bold label rendering) - don't rename it.
 
+**Hide an entry, or build a variant of the CV**
+The data always stays fully written; two optional fields on any entry (a job, a degree, a project, a skill category, a paper, ...) decide where it is printed:
+* `"hidden": true` - never printed, in the PDFs or on the website. The entry stays in the file and is still validated; remove the line to bring it back. A section with no visible entries disappears by itself.
+* `"hideIn": ["anonymous"]` - left out of that variant's PDF only (the website always shows it).
+
+A **variant** is the same CV with something removed, e.g. `anonymous` for offices that ask for a CV without photo and contact details. A variant exists when its `cv_<name>.tex` does, a three-line file:
+
+```latex
+\def\cvvariant{anonymous}
+\input{cv}
+```
+
+Open `cv_anonymous.tex` in VS Code and press Ctrl+S to build `cv_anonymous.pdf` (so the variant is chosen by the file you build; there is no switch). CI builds every `cv*.tex` and publishes the PDFs on the `pdf-release` branch next to `cv.pdf`.
+
+Header details are hidden the same way, with a `hideIn` block in `data/10-personal.json` mapping each detail (`image`, `phone`, `email`, `location`, `url`, `profiles`) to the variants that leave it out, e.g. `"phone": ["anonymous", "short"]`. `location` is the line under the name (the city next to the signature stays); the QR code points to `url`, so hiding `url` removes it too; name, signature line and GDPR text always stay. Only whole entries and these header details can be hidden, not single fields inside an entry.
+
+To add a variant: copy `cv_anonymous.tex` to `cv_<name>.tex` and change the name inside, then write `"<name>"` in the `hideIn` of whatever it should leave out. `validate_data.py` checks that every `hideIn` names an existing variant and that each `cv_<name>.tex` names itself correctly.
+
 **Emphasize text anywhere above**
 Use `**bold**` / `*italic*` in any free-text field - never raw LaTeX or HTML (see [Data Conventions](#data-conventions)).
 
@@ -147,9 +166,9 @@ Decided only in `scripts/cvdata/models.py`: every field is required (and non-emp
 A single GitHub Actions workflow, **`build-and-publish.yml`**, runs on every push that touches the data, the templates or the scripts. In order:
 
 1. **Validate** - `scripts/validate_data.py --check-schemas` (same checks as the VS Code build, plus: `.vscode/schemas/` in sync with `scripts/cvdata/models.py` and wired in `.vscode/settings.json`). Invalid data stops everything here.
-2. **Compile** both PDFs (`cv.pdf`, `cover_letter.pdf`) with the community-maintained `texlive/texlive` Docker image, pinned by digest - when you update TeX Live locally, update the digest too (see the comment in the workflow).
+2. **Compile** the PDFs (`cv.pdf`, the variants `cv_<name>.pdf` and `cover_letter.pdf`) with the community-maintained `texlive/texlive` Docker image, pinned by digest - when you update TeX Live locally, update the digest too (see the comment in the workflow).
 3. **Generate the website files** - `resume.json` (validated against the JSON Resume output model, then formatted with Prettier using the website's `--print-width 150`), `socials.yml`, `papers.bib`.
-4. **Publish** - the PDFs to the `pdf-release` branch, then everything for the website (`cv.pdf`, the three generated files, and any project page created by *the website's own* `scripts/scaffold_project_pages.py`) in **one commit** to `eneamanzi.github.io`.
+4. **Publish** - all the PDFs to the `pdf-release` branch, then everything for the website (`cv.pdf`, the three generated files, and any project page created by *the website's own* `scripts/scaffold_project_pages.py`) in **one commit** to `eneamanzi.github.io`.
 
 On a pull request it runs steps 1-3 only: nothing is published. Publishing needs the `API_TOKEN_GITHUB` repository secret (a PAT with write access to `eneamanzi.github.io`).
 
@@ -173,7 +192,7 @@ DATA VALIDATION FAILED - 3 problem(s):
   data/50-projects.json -> [2].description: unpaired '**' (bold marker) - every **bold** needs an opening and a closing '**'
 ```
 
-What it catches: unknown fields (typos), missing required fields, wrong formats (dates, years, ids, email), end dates before start dates, values outside the allowed set (e.g. a publication `status`), unpaired Markdown emphasis markers, duplicate project `id`/`importance` or publication `id`, a publication without its `data/bibtex/<id>.bib` file (or with a different key, or more than one entry, in it), a `.bib` file with no matching publication, a presentation with both or neither of `publication`/`title`, a presentation pointing to a paper that doesn't exist or is still `"submitted"`, a missing profile image, soft skills not in `"**Label**: text"` form, invalid JSON syntax, and `data/` files that nothing reads.
+What it catches: unknown fields (typos), missing required fields, wrong formats (dates, years, ids, email), end dates before start dates, values outside the allowed set (e.g. a publication `status`), `hideIn` names that match no `cv_<name>.tex`, unpaired Markdown emphasis markers, duplicate project `id`/`importance` or publication `id`, a publication without its `data/bibtex/<id>.bib` file (or with a different key, or more than one entry, in it), a `.bib` file with no matching publication, a presentation with both or neither of `publication`/`title`, a presentation pointing to a paper that doesn't exist or is still `"submitted"`, a missing profile image, soft skills not in `"**Label**: text"` form, invalid JSON syntax, and `data/` files that nothing reads.
 
 Where it runs:
 * **While typing** - VS Code underlines errors in `data/*.json` and autocompletes field names, via the generated schemas in `.vscode/schemas/` (cross-entry checks such as duplicate ids are only caught by the script, not inline).
@@ -197,9 +216,10 @@ Edit the JSON files under `data/` with your own information (start with `data/10
 ```bash
 latexmk -lualatex cv.tex
 latexmk -lualatex cover_letter.tex
+latexmk -lualatex cv_anonymous.tex   # a variant of the CV, see Common Tasks
 ```
 
-This produces `cv.pdf` / `cover_letter.pdf` - the same names everywhere: locally, in VS Code (LaTeX Workshop names the PDF after the `.tex` file), in CI, and on the website (`/assets/pdf/cv.pdf`).
+This produces `cv.pdf` / `cover_letter.pdf` / `cv_anonymous.pdf` - the same names everywhere: locally, in VS Code (LaTeX Workshop names the PDF after the `.tex` file), in CI, and on the website (`/assets/pdf/cv.pdf`).
 
 ### Testing the Website Data Generators
 

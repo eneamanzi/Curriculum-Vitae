@@ -31,6 +31,53 @@ for filename in lfs.dir("data") do
   if key then data[key] = read_json("data/" .. filename) end
 end
 
+-- Variante del CV: cv_<nome>.tex definisce \def\cvvariant{<nome>} e carica cv.tex;
+-- cv.tex da solo non la definisce, ed è il CV completo. Cosa togliere lo dicono
+-- i dati stessi ("hideIn"); che i nomi esistano lo controlla la validazione.
+local variant = token.get_macro("cvvariant") or ""
+
+local function in_variant(names)
+  for _, name in ipairs(names or {}) do
+    if name == variant then return true end
+  end
+  return false
+end
+
+-- Una voce con "hidden": true non si stampa mai; con "hideIn": ["nome"] non si
+-- stampa nella variante "nome". I dati restano scritti, cambia solo l'output.
+local function is_visible(entry)
+  return not (entry.hidden == true or in_variant(entry.hideIn))
+end
+
+-- Le pubblicazioni complete, anche nascoste: una presentazione collegata a un
+-- paper ne prende il titolo (print_presentations).
+local all_publications = data.publications or {}
+
+for key, list in pairs(data) do
+  if type(list) == "table" and type(list[1]) == "table" then  -- solo gli elenchi di voci
+    local kept = {}
+    for _, entry in ipairs(list) do
+      if is_visible(entry) then table.insert(kept, entry) end
+    end
+    data[key] = kept
+  end
+end
+
+-- Dati dell'intestazione che questa variante toglie ("hideIn" in 10-personal.json).
+-- Il QR code dell'intestazione punta al sito: tolto "url", non compare più.
+if data.personal then
+  local p = data.personal
+  for field, names in pairs(p.hideIn or {}) do
+    if in_variant(names) then
+      if field == "location" then
+        if p.location then p.location.address = nil end  -- la città per la firma resta
+      else
+        p[field] = nil  -- image, phone, email, url, profiles
+      end
+    end
+  end
+end
+
 -- Vero se la sezione ha almeno una voce: usato da \cvsection (in fondo al file)
 -- per non stampare il titolo di una sezione vuota.
 function has_entries(key)
@@ -91,12 +138,13 @@ function load_personal_data()
   if not b then return end
   tex.print("\\name{" .. latex(b.name) .. "}{" .. latex(b.surname) .. "}")
   tex.print("\\title{" .. latex(b.label) .. "}")
-  if b.location then
+  -- Ogni dato di contatto può mancare: una variante può averlo tolto.
+  if b.location and b.location.address then
     tex.print("\\address{" .. latex(b.location.address) .. "}{}{}")
   end
-  tex.print("\\phone[mobile]{" .. latex(b.phone) .. "}")
-  tex.print("\\email{" .. b.email .. "}")
-  tex.print("\\homepage{" .. b.url .. "}")
+  if b.phone then tex.print("\\phone[mobile]{" .. latex(b.phone) .. "}") end
+  if b.email then tex.print("\\email{" .. b.email .. "}") end
+  if b.url then tex.print("\\homepage{" .. b.url .. "}") end
   -- network è uno di quelli ammessi dalla validazione (LinkedIn, GitHub,
   -- WhatsApp): in minuscolo è il nome dell'icona in moderncv.
   for _, p in ipairs(b.profiles or {}) do
@@ -260,7 +308,7 @@ function print_presentations()
   -- Una presentazione collegata a un paper ("publication": id) ne prende il
   -- titolo: si scrive una volta sola (la validazione garantisce che l'id esista).
   local pubs_by_id = {}
-  for _, p in ipairs(data.publications or {}) do pubs_by_id[p.id] = p end
+  for _, p in ipairs(all_publications) do pubs_by_id[p.id] = p end
 
   for _, pr in ipairs(data.presentations or {}) do
     local title = pr.publication and pubs_by_id[pr.publication].title or pr.title

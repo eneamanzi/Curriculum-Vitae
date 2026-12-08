@@ -14,6 +14,7 @@ on:
     branches: [ main, master ]
     paths:
       - 'cv.tex'
+      - 'cv_*.tex'
       - 'cover_letter.tex'
       - 'commons/**'
       - 'img/**'
@@ -27,6 +28,7 @@ on:
     branches: [ main, master ]
     paths:  # stesso elenco di push (ripetuto: niente alias YAML, per compatibilità)
       - 'cv.tex'
+      - 'cv_*.tex'
       - 'cover_letter.tex'
       - 'commons/**'
       - 'img/**'
@@ -77,11 +79,13 @@ jobs:
     #
     # Nessun -jobname: il PDF si chiama come il .tex (cv.pdf, cover_letter.pdf),
     # esattamente come quando si compila in locale da VS Code.
-    - name: Compile CV and cover letter
+    # cv*.tex = il CV completo (cv.tex) e le sue varianti (cv_anonymous.tex, ...):
+    # una variante nuova non richiede nessuna modifica a questo workflow.
+    - name: Compile CV, CV variants and cover letter
       run: |
         docker run --rm -v "$PWD":/work -w /work \
           texlive/texlive@sha256:eab4fd9417b9cbbdf2bc4e74cba339b8430c74efe35232ec95eb648119ca5064 \
-          sh -c 'for f in cv cover_letter; do latexmk -lualatex -interaction=nonstopmode -file-line-error $f.tex || exit 1; done'
+          sh -c 'for f in cv*.tex cover_letter.tex; do latexmk -lualatex -interaction=nonstopmode -file-line-error "$f" || exit 1; done'
 
     # ========================================================
     # 3. FILE PER IL SITO
@@ -104,7 +108,7 @@ jobs:
       if: github.event_name == 'push'
       run: |
         mkdir -p public_release
-        cp cv.pdf cover_letter.pdf public_release/
+        cp cv*.pdf cover_letter.pdf public_release/
 
     - name: Deploy pdf-release branch
       if: github.event_name == 'push'

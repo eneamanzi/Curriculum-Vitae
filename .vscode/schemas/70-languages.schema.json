@@ -3,6 +3,21 @@
     "Language": {
       "additionalProperties": false,
       "properties": {
+        "hidden": {
+          "default": false,
+          "description": "true = never printed, neither in the PDFs nor on the website. The entry stays here and is still validated.",
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "hideIn": {
+          "description": "CV variants (a variant exists when its cv_<name>.tex does) whose PDF leaves this entry out, e.g. [\"anonymous\"]. The website always shows it.",
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Hidein",
+          "type": "array"
+        },
         "language": {
           "minLength": 1,
           "title": "Language",

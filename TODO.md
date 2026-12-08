@@ -17,21 +17,14 @@ Open items and ideas for this repo and the website it feeds. Tick or delete item
   - keep the thesis title and supervisors in Education, and APIGuard in Projects (it describes the software, not the method);
   - technical side: a `position` field for research entries, used by the PDF and the site (`research.liquid` already shows `position`); `30-work.json` becomes optional if it ends up empty.
 - [ ] Possibly add a short "Research Interests" line (4–7 topics), as academic CV guides suggest. Not yet, decided 2026-12-07.
-- [ ] **Hide switches and CV variants** (idea from 2026-12-07; the data always stays fully written, only what is printed changes). Today, producing a CV without photo and personal data (asked by an administrative office) needs hand edits to the loader. Proposal, pending approval:
-  - an optional `"hidden": true` on any entry or category: never printed (PDF and website), still validated and kept in the data. Candidates: the high school diploma, the 2020 PCTO, the Soft Skills category;
-  - an optional `"hideIn": ["anonymous"]` on any entry: hidden only in that variant's PDF;
-  - a variant is a short file listing which personal fields to drop (photo, phone, email, address, profiles, GDPR text...), plus a 3-line wrapper such as `cv_anonymous.tex` (`\def\cvvariant{anonymous}` + `\input{cv}`), so Ctrl+S in VS Code builds `cv_anonymous.pdf`.
-  - Approved 2026-12-07 as a structure, to be done later, planned carefully but kept simple (no over-engineering).
-  - Variants are for the PDF only (the website always shows the full CV, minus `hidden` entries), but CI publishes them with a meaningful name next to the others on `pdf-release` (`cv_anonymous.pdf`). The CI step compiles every `cv*.tex` instead of a fixed list, so a new variant needs no workflow edit.
-  - Still to decide before starting: what exactly `anonymous` drops (proposal: photo, phone, email, address, website, profiles, GDPR text, and the "Milan, date" line, keeping the name), and whether other variants are wanted (e.g. a one-page CV).
+- [ ] **Use `hidden` / `hideIn`** (implemented 2026-12-08, see the README's Common Tasks) when reviewing the content: candidates are the high school diploma, the 2020 PCTO and the Soft Skills category. Decide with the rest of the review; nothing is hidden yet.
+- [ ] Optional: more CV variants (e.g. a one-page CV) - copy `cv_anonymous.tex` to `cv_<name>.tex` and add the name to the `hideIn` of what it should drop.
 - Skills stay as they are for now (decided 2026-12-06), "Tools" included.
 
 ## Website (eneamanzi.github.io)
 
-- [ ] Rewrite `_projects/cv-automation.md`. It still describes the old architecture: bilingual CV, two workflows, the old scripts.
 - [ ] **Move the site's workflows to Ruby 3.4 before 31 March 2027**, when Ruby 3.3 reaches end of life. Since the switch of GitHub runners to ubuntu-26.04, they use `ruby-version: "3.3"` (latest 3.3.x). Do it when upstream al-folio does, or after a successful test build.
-- [ ] Optional: add `.github/dependabot.yml` (ecosystem `github-actions`) in both repos, so pinned action versions get update pull requests. The `JamesIves` action in the CV workflow could also be replaced by plain git commands; skipped on 2026-12-07 (same result, not better, and only testable on `main`).
-- [ ] Refresh the checksums in `.al-folio-overrides.yml`. The one for `_includes/cv/render.liquid` was already out of date before the "Training" rename. Run `bundle install`, then `bundle exec al-folio upgrade overrides accept --all`.
+- [ ] Probably not needed (judged over-engineering on 2026-12-08, kept only as a note): `.github/dependabot.yml` (ecosystem `github-actions`) in both repos, so pinned action versions get update pull requests. The `JamesIves` action in the CV workflow could also be replaced by plain git commands; skipped (same result, not better, and only testable on `main`).
 
 ## Ideas (maybe later)
 
@@ -46,3 +39,5 @@ Open items and ideas for this repo and the website it feeds. Tick or delete item
 
   To set it up: write `scripts/exports/to_rendercv.py` (JSON → RenderCV YAML), then `pip install "rendercv[full]"` and `rendercv render <file>.yaml`.
 - [ ] Write a real cover letter when an application needs one. `cover_letter.tex` still holds placeholder text.
+- [ ] The `\makecvhead` copy in `cv.tex` (about 90 lines of moderncv internals) is still needed: tested on 2026-12-08, without it the contacts touch the QR code. It already drifted once from the package shipped with TeX Live (the no-photo case broke). After a TeX Live update, check the header of `cv.pdf` and `cv_anonymous.pdf`, and re-test removing the copy: the package has its own, smaller gap that may be enough in a later version.
+- [ ] Idea, only if ever needed: hiding single fields inside an entry (e.g. only the `highlights` of a project) with a `hideIn` map "field -> variants", the same shape as the header block in `10-personal.json`. Not done on purpose: variants so far only drop whole entries or personal details.

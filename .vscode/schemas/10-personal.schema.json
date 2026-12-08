@@ -130,6 +130,28 @@
       "minLength": 1,
       "title": "Image",
       "type": "string"
+    },
+    "hideIn": {
+      "additionalProperties": {
+        "items": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "For each header detail, the CV variants whose PDF leaves it out, e.g. {\"phone\": [\"anonymous\"]}. \"location\" is the line under the name (the city next to the signature stays); the QR code points to \"url\", so hiding \"url\" removes it too. The name, the signature line and the GDPR text always stay.",
+      "propertyNames": {
+        "enum": [
+          "image",
+          "phone",
+          "email",
+          "location",
+          "url",
+          "profiles"
+        ]
+      },
+      "title": "Hidein",
+      "type": "object"
     }
   },
   "required": [

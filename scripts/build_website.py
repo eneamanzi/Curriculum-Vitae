@@ -184,7 +184,8 @@ def presentation_title(pres: dict, pubs_by_id: dict) -> str:
 def build_presentations() -> list:
     # Not a JSON Resume section: rendered by the site's local override
     # _includes/cv/render.liquid + presentations.liquid. Same content as the PDF.
-    pubs_by_id = {pub["id"]: pub for pub in load("60-publications.json")}
+    # include_hidden: a talk can be shown even if its paper's own entry is hidden.
+    pubs_by_id = {pub["id"]: pub for pub in load("60-publications.json", include_hidden=True)}
     return [
         {
             "title": presentation_title(pres, pubs_by_id),

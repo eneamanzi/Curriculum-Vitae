@@ -149,6 +149,8 @@
     \node(head-bg) [top color=headTL,bottom color=headBR,shading angle=45,inner sep=0pt,
       fit={(current page.north west)(current page.north east)(pic cs:head-end)}] {};
     \ifthenelse{\isundefined{\@moderncvheadBackground}}{}{\@moderncvheadBackground}
+    % senza foto (varianti del CV) \@photoframewidth non è definita: come fa il pacchetto originale
+    \ifthenelse{\isundefined{\@photo}}{\@initializelength{\@photoframewidth}\setlength{\@photoframewidth}{2pt}}{}%
     \path[draw,line width=\@photoframewidth]
         (head-bg.south west) edge[color=headhr!85!black] ([xshift=8em]head-bg.south west)
         ([xshift=8em]head-bg.south west) edge[color=headhr] ([xshift=-8em]head-bg.south east)

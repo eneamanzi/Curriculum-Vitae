@@ -30,5 +30,25 @@
       "url": ""
     }
   ],
-  "image": "img/cv_pic_resized"
+  "image": "img/cv_pic_resized",
+  "hideIn": {
+    "image": [
+      "anonymous"
+    ],
+    "phone": [
+      "anonymous"
+    ],
+    "email": [
+      "anonymous"
+    ],
+    "location": [
+      "anonymous"
+    ],
+    "url": [
+      "anonymous"
+    ],
+    "profiles": [
+      "anonymous"
+    ]
+  }
 }

@@ -3,7 +3,8 @@
 Two entry points:
 * validate_all() -> list of human-readable error strings (empty = all good),
   used by validate_data.py (VS Code build recipe, CI).
-* load(filename) -> the file's parsed JSON, already validated; used by every
+* load(filename) -> the file's parsed JSON, already validated, without the
+  entries marked "hidden": true; used by every
   script (build_website.py, exports) instead of a raw json.load, so none can ever
   run on malformed data. It returns the plain parsed JSON (dicts/lists), not
   model instances, so the scripts keep their simple dict access.
@@ -11,6 +12,7 @@ Two entry points:
 
 import json
 from pathlib import Path
+from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import ErrorDetails
@@ -88,12 +90,18 @@ def validate_all() -> list[str]:
     return errors
 
 
-def load(filename: str):
+def load(filename: str, include_hidden: bool = False) -> Any:
+    """The file's validated JSON. Entries marked "hidden": true are left out
+    unless include_hidden (needed to look up a hidden entry that something else
+    refers to, e.g. the paper behind a presentation). "hideIn" is not applied
+    here: it only concerns the PDF variants, and the website shows everything."""
     if filename not in FILE_MODELS:
         raise DataError(f"data/{filename} is not a registered data file (see FILE_MODELS)")
     raw, errors = _check_file(filename)
     if errors:
         raise DataError("Invalid data - fix these first:\n  " + "\n  ".join(errors))
+    if isinstance(raw, list) and not include_hidden:
+        raw = [entry for entry in raw if not entry.get("hidden")]
     return raw
 
 

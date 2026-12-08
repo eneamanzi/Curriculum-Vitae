@@ -114,7 +114,29 @@ def _month_index(mm_yyyy: str) -> int:
     return int(yyyy) * 12 + int(mm)
 
 
-class DateRange(Strict):
+VariantName = Annotated[str, StringConstraints(pattern=SLUG_PATTERN)]
+"""Name of a CV variant: the part of cv_<name>.tex after "cv_"."""
+
+
+class Entry(Strict):
+    """Base of every entry in a list file (education, work, projects, ...): the
+    two switches that decide where an entry is printed. The data itself always
+    stays written down; only what comes out changes."""
+
+    hidden: bool = Field(
+        default=False,
+        description="true = never printed, neither in the PDFs nor on the website. The entry stays here and is still validated.",
+    )
+    hideIn: list[VariantName] = Field(
+        default_factory=list,
+        description=(
+            'CV variants (a variant exists when its cv_<name>.tex does) whose PDF leaves this entry out, e.g. ["anonymous"]. '
+            "The website always shows it."
+        ),
+    )
+
+
+class DateRange(Entry):
     startDate: MonthYear
     endDate: MonthYear
 
@@ -157,6 +179,14 @@ class Personal(Strict):
     location: Location
     profiles: list[Profile]
     image: NonEmptyStr = Field(description='Photo path relative to the repo root, without extension (e.g. "img/cv_pic_resized").')
+    hideIn: dict[Literal["image", "phone", "email", "location", "url", "profiles"], list[VariantName]] = Field(
+        default_factory=dict,
+        description=(
+            'For each header detail, the CV variants whose PDF leaves it out, e.g. {"phone": ["anonymous"]}. '
+            '"location" is the line under the name (the city next to the signature stays); the QR code points to '
+            '"url", so hiding "url" removes it too. The name, the signature line and the GDPR text always stay.'
+        ),
+    )
 
     @model_validator(mode="after")
     def _image_exists(self):
@@ -185,7 +215,7 @@ class Thesis(Strict):
     supervisors: NonEmptyStr = Field(description='Comma-separated names, e.g. "Marco Anisetti, Claudio Agostino Ardagna".')
 
 
-class Education(Strict):
+class Education(Entry):
     institution: NonEmptyStr
     location: NonEmptyStr
     startDate: MonthYear
@@ -235,7 +265,7 @@ class Research(DateRange):
 # --------------------------------------------------------------------------
 
 
-class Project(Strict):
+class Project(Entry):
     id: Annotated[str, StringConstraints(pattern=SLUG_PATTERN)] = Field(
         description="Stable slug (lowercase, dash-separated). Assigned once, never changed: the website matches its project pages on it."
     )
@@ -273,7 +303,7 @@ BIBTEX_DIR = REPO_ROOT / "data" / "bibtex"
 _BIBTEX_ENTRY_RE = re.compile(r"^\s*@\w+\s*\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
 
-class Publication(Strict):
+class Publication(Entry):
     id: Annotated[str, StringConstraints(pattern=BIBTEX_KEY_PATTERN)] = Field(
         description='Stable id, e.g. "manzi2026itadata". The citation lives in data/bibtex/<id>.bib '
         "(pasted as-is: hand-written while submitted, the publisher's one once published) and its key must equal this id. "
@@ -324,7 +354,7 @@ def _check_flex_range(start: str, end: str | None) -> None:
 # --------------------------------------------------------------------------
 
 
-class Presentation(Strict):
+class Presentation(Entry):
     publication: NonEmptyStr | None = Field(
         default=None,
         description="id of the presented paper in 60-publications.json - its title is used. Give this OR `title`, not both.",
@@ -351,7 +381,7 @@ class Presentation(Strict):
 # --------------------------------------------------------------------------
 
 
-class Training(Strict):
+class Training(Entry):
     startDate: FlexDate
     endDate: FlexDate
     name: NonEmptyStr = Field(description="Course / program name.")
@@ -375,13 +405,13 @@ class Training(Strict):
 # --------------------------------------------------------------------------
 
 
-class Language(Strict):
+class Language(Entry):
     language: NonEmptyStr
     fluency: NonEmptyStr
     details: NonEmptyStr | None = Field(default=None, description="e.g. CEFR levels per skill.")
 
 
-class SkillCategory(Strict):
+class SkillCategory(Entry):
     name: NonEmptyStr = Field(description='Category name. "Soft Skills" is special-cased everywhere: do not rename it.')
     keywords: Annotated[list[Text], Field(min_length=1)]
 
@@ -464,4 +494,36 @@ def cross_file_errors(data: dict[str, Any]) -> list[str]:
     for path in sorted(BIBTEX_DIR.glob("*")):
         if path.suffix != ".bib" or path.stem not in publications:
             errors.append(f"data/bibtex/{path.name}: no publication with id {path.stem!r} in 60-publications.json - nothing reads it")
+    errors += _variant_errors(data)
+    return errors
+
+
+_VARIANT_DEF_RE = re.compile(r"\\def\\cvvariant\{([^}]*)\}")
+
+
+def _variant_errors(data: dict[str, Any]) -> list[str]:
+    """A CV variant exists when its cv_<name>.tex does (a three-line file that
+    names the variant and loads cv.tex); hideIn entries refer to those names."""
+    errors: list[str] = []
+    variants: set[str] = set()
+    for path in sorted(REPO_ROOT.glob("cv_*.tex")):
+        name = path.stem.removeprefix("cv_")
+        variants.add(name)
+        defined = _VARIANT_DEF_RE.search(path.read_text(encoding="utf-8"))
+        if defined is None or defined.group(1) != name:
+            errors.append(f"{path.name}: must contain \\def\\cvvariant{{{name}}} (the name of the variant it builds)")
+
+    known = ", ".join(sorted(variants)) or "none"
+
+    def check(where: str, names: list[str]) -> None:
+        for name in names:
+            if name not in variants:
+                errors.append(f"{where}: unknown variant {name!r} (no cv_{name}.tex; existing variants: {known})")
+
+    for filename, raw in data.items():
+        if isinstance(raw, list):
+            for i, entry in enumerate(raw):
+                check(f"data/{filename} -> [{i}].hideIn", entry.get("hideIn", []))
+    for field, names in data["10-personal.json"].get("hideIn", {}).items():
+        check(f"data/10-personal.json -> hideIn.{field}", names)
     return errors

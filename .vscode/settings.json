@@ -60,6 +60,5 @@
         { "fileMatch": ["/data/68-training.json"], "url": "./.vscode/schemas/68-training.schema.json" },
         { "fileMatch": ["/data/70-languages.json"], "url": "./.vscode/schemas/70-languages.schema.json" },
         { "fileMatch": ["/data/80-skills.json"], "url": "./.vscode/schemas/80-skills.schema.json" },
-        { "fileMatch": ["/data/90-meta.json"], "url": "./.vscode/schemas/90-meta.schema.json" }
-    ]
+        { "fileMatch": ["/data/90-meta.json"], "url": "./.vscode/schemas/90-meta.schema.json" }    ]
 }
